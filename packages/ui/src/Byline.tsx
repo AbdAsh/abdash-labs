@@ -18,7 +18,7 @@ import { useId } from 'react'
 
 const HOME = 'https://abdash.net'
 const SOURCE = 'https://github.com/AbdAsh/abdash-labs'
-const LABS = 'https://abdash.net/?tab=ai'
+const LABS = 'https://abdash.net/#labs'
 
 const CSS = `
 .labs-byline {
@@ -108,8 +108,9 @@ export function Byline({ app }: BylineProps) {
           ·
         </span>
         {/* Inside an app this is a way out, so it says where it goes. It points
-            straight at the AI tab rather than at labs.abdash.net, which now only
-            redirects there — no reason to make the visitor take two hops. */}
+            straight at the portfolio's Labs chapter rather than at
+            labs.abdash.net, which now only redirects there — no reason to make
+            the visitor take two hops. */}
         <a href={LABS}>{app ? 'Back to labs' : 'abdash labs'}</a>
       </footer>
     </>
