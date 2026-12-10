@@ -790,6 +790,14 @@ button:focus-visible {
   }
 }
 
+/* Narrower than that there is no room beside the byline, so the line ends
+   above it instead. */
+@media (max-width: 45.99rem) {
+  .colophon {
+    padding-block-end: 2.5rem;
+  }
+}
+
 .link {
   color: var(--accent-ink);
   text-decoration: underline;
@@ -803,12 +811,8 @@ button:focus-visible {
    the colophon leave, so the document itself never scrolls: the transcript has
    its own overflow, and the label at the top cannot be scrolled away from
    because there is nowhere to scroll to. Subtracting fixed heights instead was
-   wrong the moment either one wrapped to a second line.
-
-   `--band` is still needed at narrow widths, where the drawer is fixed to the
-   viewport and has to be told where the band ends. ExampleApp measures it. */
+   wrong the moment either one wrapped to a second line. */
 .exhibit-frame {
-  --band: 2.5rem;
   display: flex;
   flex-direction: column;
   block-size: calc(100dvh - var(--labs-banner-h));
@@ -964,7 +968,15 @@ button:focus-visible {
 /* ─── Narrow: the book closes to a single page ─────────────────────────── */
 
 @media (max-width: 60rem) {
+  /* The sheet is what the drawer, its toggle and its scrim are placed in, and
+     that is now said out loud. They used to be `position: fixed`, meant for the
+     viewport, but the sheet's entrance animation leaves a transform behind and
+     a transformed box captures its fixed descendants: they were being laid out
+     inside the sheet all along, by accident. The saved example then moved them
+     down by the height of the band above the sheet, as if they were on the
+     viewport, which put the toggle across the notebook's title on every phone. */
   .spread {
+    position: relative;
     grid-template-columns: minmax(0, 1fr);
     /* Sign of the off-screen offset, flipped for RTL. This is the one place
        direction cannot be inferred from a logical property, because `translate`
@@ -987,9 +999,11 @@ button:focus-visible {
   }
 
   .spread__verso {
-    position: fixed;
+    position: absolute;
     z-index: 2;
     inset-block: 0;
+    /* Clear of the toggle, which sits over the drawer's first lines. */
+    padding-block-start: 2.5rem;
     inset-inline-start: 0;
     inline-size: min(90vw, 21rem);
     max-block-size: calc(100dvh - var(--labs-banner-h));
@@ -1005,7 +1019,7 @@ button:focus-visible {
 
   .spread__drawer-toggle {
     display: block;
-    position: fixed;
+    position: absolute;
     z-index: 3;
     inset-block-start: 0;
     inset-inline-start: 0;
@@ -1022,7 +1036,7 @@ button:focus-visible {
 
   .spread[data-drawer='open'] .spread__scrim {
     display: block;
-    position: fixed;
+    position: absolute;
     z-index: 1;
     inset: 0;
     inline-size: 100%;
@@ -1031,14 +1045,6 @@ button:focus-visible {
 
   .recto__head {
     padding-block-start: 1rem;
-  }
-
-  /* The band sits above the spread in the flow, but the drawer and its toggle
-     are fixed to the viewport — so both are pushed clear of it rather than
-     sliding underneath the label. */
-  .exhibit-frame .spread__drawer-toggle,
-  .exhibit-frame .spread__verso {
-    inset-block-start: var(--band);
   }
 }
 

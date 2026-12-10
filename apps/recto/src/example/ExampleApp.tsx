@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useState } from 'react'
 import { Spread } from '../components/Spread'
 import { Verso, type UploadState } from '../components/Verso'
 import { Recto } from '../components/Recto'
@@ -31,35 +31,8 @@ const inert = () => {}
  *  under `/recto/` in production and `/` in a preview build. */
 const sourceHref = (name: string) => `${import.meta.env.BASE_URL}example/${encodeURIComponent(name)}`
 
-/**
- * Publishes the banner's real height as `--band` on the frame.
- *
- * At narrow widths the sources drawer and its toggle are fixed to the viewport,
- * so they have to be told where the banner ends or they open straight across it.
- * A constant would be right at desktop width and wrong on a phone, where the
- * same sentence wraps to three lines.
- */
-function useBandHeight(
-  frame: RefObject<HTMLDivElement | null>,
-  band: RefObject<HTMLElement | null>,
-) {
-  useLayoutEffect(() => {
-    const host = frame.current
-    const el = band.current
-    if (!host || !el || typeof ResizeObserver === 'undefined') return
-    const apply = () => host.style.setProperty('--band', `${el.offsetHeight}px`)
-    apply()
-    const observer = new ResizeObserver(apply)
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [frame, band])
-}
-
 export function ExampleApp({ onLeave }: { onLeave: () => void }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const frame = useRef<HTMLDivElement>(null)
-  const band = useRef<HTMLElement>(null)
-  useBandHeight(frame, band)
 
   const run = exampleRun
   const captured = capturedOn(run.capturedAt)
@@ -77,8 +50,8 @@ export function ExampleApp({ onLeave }: { onLeave: () => void }) {
   const dir = notebookIsRtl(run.documents) ? 'rtl' : 'ltr'
 
   return (
-    <div className="exhibit-frame" ref={frame}>
-      <header className="exhibit" role="note" ref={band}>
+    <div className="exhibit-frame">
+      <header className="exhibit" role="note">
         <p className="exhibit__lead">
           <strong>This is a recording.</strong> A real run against the live Recto, captured on{' '}
           <time dateTime={run.capturedAt}>{captured}</time>. Nothing on this page is being generated
