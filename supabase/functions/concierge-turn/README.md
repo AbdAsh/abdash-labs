@@ -1,6 +1,6 @@
 # concierge-turn
 
-One turn of the voice concierge embedded on the AI tab of `abdash.net`.
+One turn of the voice concierge embedded in the Interview chapter of `abdash.net`.
 
 The browser island lives in the **other** repo (`abdash.github.io`, at
 `src/components/concierge/`) because it is embedded in the Astro site. This is
@@ -10,7 +10,7 @@ the only project in the program split across two repos.
 
 ```
 POST /functions/v1/concierge-turn
-Origin: https://abdash.net           (required — any other origin is 403)
+Origin: https://abdash.net           (required — or https://labs.abdash.net; any other origin is 403)
 
 { "history": [{ "role": "user" | "assistant", "content": string }],
   "question": string }
@@ -86,10 +86,12 @@ full before they ship.
 npx supabase functions deploy concierge-turn --no-verify-jwt
 ```
 
-**Status: not deployed.** No API keys exist in this environment, so nothing has
-been deployed and no live verification has been done.
+**Status: deployed, and behind this file.** The live function answers (checked
+2026-12-10), but it was deployed before two changes that are on `main`: it
+accepts only `https://abdash.net` as an origin, not `https://labs.abdash.net`,
+and its dossier predates the portfolio's redesign. The next deploy ships both.
 
-Before this goes anywhere near the AI tab, work through
+Before a change to the prompt or the dossier ships, work through
 `adversarial-prompts.md` — twenty prompts covering roleplay, prompt extraction,
 out-of-scope requests, salary negotiation and fabrication traps, plus the
 transport and rate-limit checks. It is currently unrun.

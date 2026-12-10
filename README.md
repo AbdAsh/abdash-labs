@@ -23,7 +23,7 @@ paint, and each has a bundled sample so there is nothing to prepare.
 | **[RAG Lab](https://labs.abdash.net/raglab/)** | Press *Run benchmark* on the bundled document | Open a question the winner **missed**. It tells you *why* — chunk too small, split across a boundary, or ranked #14 when k was 5. |
 | **[GraphRead](https://labs.abdash.net/graphread/)** | Open the demo graph, click any **edge** | The verbatim sentence that justified that relationship. Every edge has one, or it was discarded. |
 | **[PlaneMode](https://labs.abdash.net/planemode/)** | Install it, let the model download, **switch on airplane mode**, keep chatting | There is no server. There never was. |
-| **[Concierge](https://abdash.net)** (on the AI tab) | Click *Interview my AI* and ask about my experience — then **interrupt it mid-sentence** | It stops talking and listens. Turn-taking and barge-in are hand-written, not rented from a voice platform. |
+| **[Concierge](https://abdash.net/#interview)** (on abdash.net) | Press *Start talking* and ask about my experience — then **interrupt it mid-sentence** | It stops talking and listens. Turn-taking and barge-in are hand-written, not rented from a voice platform. |
 
 ---
 
