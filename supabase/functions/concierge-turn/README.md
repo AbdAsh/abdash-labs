@@ -68,7 +68,8 @@ force in seconds — storing one would be storing the IP with extra steps.
 
 ## The dossier
 
-`dossier.ts` is generated, not written. It is emitted by
+The rules the agent follows are in `prompt.ts`; what it knows is in
+`dossier.ts`, which is generated, not written. It is emitted by
 `scripts/build-dossier.ts` in the site repo, which writes both the site copy
 (`src/data/dossier.md`) and this one in a single run:
 
@@ -86,10 +87,22 @@ full before they ship.
 npx supabase functions deploy concierge-turn --no-verify-jwt
 ```
 
-**Status: deployed, and behind this file.** The live function answers (checked
-2026-12-10), but it was deployed before two changes that are on `main`: it
-accepts only `https://abdash.net` as an origin, not `https://labs.abdash.net`,
-and its dossier predates the portfolio's redesign. The next deploy ships both.
+### Is the deployed function on this prompt?
+
+The function is deployed by hand and the dossier is generated in another
+repository, so the two drift apart quietly: the page changes, the agent keeps
+describing the old one. Rather than a status note in this file that someone has
+to remember to edit, the function says which prompt it is running. Every
+response carries `X-Prompt-Fingerprint`, the first twelve hex digits of the
+SHA-256 of the whole system prompt (the rules in `prompt.ts` and the dossier).
+
+```bash
+npm run concierge:fingerprint                      # what this checkout would send
+npm run concierge:fingerprint -- <function url>    # compares it with the deployed one; exits 1 if they differ
+```
+
+Neither spends anything: the comparison is an `OPTIONS` request, which never
+reaches the model or the rate limiter.
 
 Before a change to the prompt or the dossier ships, work through
 `adversarial-prompts.md` — twenty prompts covering roleplay, prompt extraction,

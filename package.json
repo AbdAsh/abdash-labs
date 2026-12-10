@@ -12,7 +12,8 @@
     "test:functions": "deno test --allow-net --allow-env supabase/functions/",
     "typecheck": "tsc -b --pretty false",
     "lint": "oxlint",
-    "test:rls": "vitest run --config vitest.rls.config.ts"
+    "test:rls": "vitest run --config vitest.rls.config.ts",
+    "concierge:fingerprint": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/concierge-fingerprint.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.13.2",
