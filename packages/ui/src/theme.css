@@ -1,64 +1,209 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   The labs share abdash.net's surface.
+   The labs share abdash.net's design system.
    ───────────────────────────────────────────────────────────────────────────
-   Every value here is lifted from the portfolio's global.css rather than
-   reinvented, because the goal is not "a theme that resembles the portfolio" —
-   it is that clicking from abdash.net into labs.abdash.net should not read as
-   leaving. Same near-black, same glass, same Inter, same easing curve. If a
-   token below disagrees with the portfolio, the portfolio is right and this is
-   a bug.
+   The colour, shape, type and motion tokens below are the portfolio's
+   (src/styles/tokens.css there), under the same names, because the goal is not
+   "a theme that resembles the portfolio": clicking from abdash.net into
+   labs.abdash.net should not read as leaving. A white page tinted a hair toward
+   the logo's cool hue, the logo's navy as ink, IBM Plex, soft shapes, one low
+   shadow. If a token below disagrees with the portfolio, the portfolio is right
+   and this is a bug.
 
-   What is NOT shared: the accent hue. The portfolio gives each tab its own
-   colour and morphs between them; the labs extend that idea by giving each app
-   its own. Shared chrome, individual signal — which is what keeps six apps from
-   collapsing into one indistinguishable product.
+   Light is the default for every visitor. Dark is a choice (data-theme="dark"
+   on <html>, set by the switch in the banner and remembered), never taken from
+   the operating system. See theme.ts.
 
-   No @import of any kind, no external asset references. PlaneMode ships this
-   file, and its entire claim is that it keeps working with the network off.
+   What is NOT shared: the accent. The portfolio marks each lab with its own
+   hue; here that hue is the app's accent, chosen by data-app on <html>. Shared
+   chrome, individual signal, which is what keeps six apps from collapsing into
+   one indistinguishable product.
+
+   What is added: the things an application needs and a page of prose does not.
+   Status colours, a fixed type scale, a space scale, form controls.
+
+   No external asset references. The fonts are bundled by the build, and
+   PlaneMode ships this file: its whole claim is that it works with the network
+   off.
    ═══════════════════════════════════════════════════════════════════════════ */
+@import './fonts.css';
 
-/* Registered so the accent can be INTERPOLATED rather than swapped. A plain
-   custom property jumps between values; these tween, which is what makes the
-   hue change on the landing page read as one surface changing its mind rather
-   than six separate cards flashing. */
-@property --accent-r { syntax: '<number>'; inherits: true; initial-value: 46; }
-@property --accent-g { syntax: '<number>'; inherits: true; initial-value: 196; }
-@property --accent-b { syntax: '<number>'; inherits: true; initial-value: 182; }
+/* ── Colour: the portfolio's fourteen, minus its second accent ── */
+:root {
+  --bg: #fcfdfe;
+  --bg-2: #f1f4f8;
+  --surface: #ffffff;
+  --ink: #0a264f;
+  --ink-2: #3e4c63;
+  --ink-3: #586478;
+  --line: #dce2e9;
+  --accent: #007574;
+  --accent-ink: #006967;
+  --on-accent: #ffffff;
+  --accent-soft: #ddf5f3;
+
+  /* Status. Deliberately not accent-derived: an error must not change colour
+     because it happened inside the green app. Each is dark enough to be read as
+     text on the page and to carry --on-accent as a label when used as a fill. */
+  --good: #017433;
+  --good-soft: #e3f6e6;
+  --warn: #8f5800;
+  --warn-soft: #feeddb;
+  --bad: #c12625;
+  --bad-soft: #ffebe8;
+
+  /* Chart series, in the order to use them. Solved for the same contrast as the
+     accents, so a line or a legend label is legible in either theme. The first
+     two, a blue and an orange, stay apart for every common kind of colour
+     vision; a chart that needs more than two should not rely on colour alone. */
+  --series-1: #016cb2;
+  --series-2: #a64800;
+  --series-3: #7256c0;
+  --series-4: #017433;
+  --series-5: #b13d76;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #07101c;
+  --bg-2: #0d1727;
+  --surface: #142031;
+  --ink: #e8ebf1;
+  --ink-2: #c9ced6;
+  --ink-3: #adb5c0;
+  --line: #293342;
+  --accent: #50c6c3;
+  --accent-ink: #7fdddb;
+  --on-accent: #07101c;
+  --accent-soft: #022d2c;
+
+  --good: #6ed086;
+  --good-soft: #112f19;
+  --warn: #f5ad5a;
+  --warn-soft: #392204;
+  --bad: #ffa499;
+  --bad-soft: #3f1c19;
+
+  --series-1: #6fbbff;
+  --series-2: #ffa678;
+  --series-3: #baa9ff;
+  --series-4: #6ed086;
+  --series-5: #f897c0;
+
+  color-scheme: dark;
+}
+
+/* ── Accent: one hue per app ──
+   Every value is solved for the same contrast as the portfolio's teal, which is
+   AskSheet's own: in the light theme white on --accent is 5.5:1 and --accent-ink
+   on the page is 6.5:1; in the dark theme --on-accent on --accent is 9.3:1 and
+   --accent-ink on a surface is 10.3:1. So a filled button and a link are legible
+   in all six apps and both themes with no per-app exception, which is what the
+   old tinted-only button system existed to work around.
+
+   The attribute is written in each app's index.html, so the first paint is
+   already the right colour. */
+:root[data-app='recto'] {
+  --accent: #7256c0;
+  --accent-ink: #674cae;
+  --accent-soft: #efecff;
+}
+:root[data-app='critiq'] {
+  --accent: #905e00;
+  --accent-ink: #815401;
+  --accent-soft: #fbeddb;
+}
+:root[data-app='raglab'] {
+  --accent: #016cb2;
+  --accent-ink: #0061a0;
+  --accent-soft: #e3f1ff;
+}
+:root[data-app='graphread'] {
+  --accent: #b13d76;
+  --accent-ink: #a03569;
+  --accent-soft: #ffe8f0;
+}
+:root[data-app='planemode'] {
+  --accent: #007941;
+  --accent-ink: #016c3a;
+  --accent-soft: #e2f5e7;
+}
+
+:root[data-theme='dark'][data-app='recto'] {
+  --accent: #baa9ff;
+  --accent-ink: #d1c7ff;
+  --accent-soft: #27213c;
+}
+:root[data-theme='dark'][data-app='critiq'] {
+  --accent: #e6aa53;
+  --accent-ink: #f7c584;
+  --accent-soft: #352206;
+}
+:root[data-theme='dark'][data-app='raglab'] {
+  --accent: #6fbbff;
+  --accent-ink: #a3d2ff;
+  --accent-soft: #10283d;
+}
+:root[data-theme='dark'][data-app='graphread'] {
+  --accent: #f897c0;
+  --accent-ink: #ffbad5;
+  --accent-soft: #391b28;
+}
+:root[data-theme='dark'][data-app='planemode'] {
+  --accent: #6ac88c;
+  --accent-ink: #95ddac;
+  --accent-soft: #0f2d1b;
+}
 
 :root {
-  /* ── Surfaces (portfolio, verbatim) ── */
-  --darker: #070f18;
-  --dark: #0d1b2a;
-  --navy: #1b3a4b;
-  --teal: #2ec4b6;
-  --silver: #a0a4a8;
-  --white: #e8edf2;
+  /* ── Shape: one radius scale, used everywhere ── */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
 
-  /* ── Accent: each app overrides the triple, everything else derives ── */
-  --accent-r: 46;
-  --accent-g: 196;
-  --accent-b: 182;
-  --accent: rgb(var(--accent-r), var(--accent-g), var(--accent-b));
-  --accent-soft: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
-  --accent-glow: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08);
-  --accent-border: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
-  --accent-muted: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
-  --accent-wash: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.04);
+  /* ── Derived from the colours above, so both themes follow ──
+     Quiet fills for chips, controls and hover; a soft outline for shapes that
+     also carry a label; a firmer one for form fields, whose edge is sometimes
+     the only thing that says "type here" and so has to reach 3:1. */
+  --fill: color-mix(in srgb, var(--ink) 5%, var(--bg));
+  --fill-2: color-mix(in srgb, var(--ink) 10%, var(--bg));
+  --line-2: color-mix(in srgb, var(--ink-3) 58%, var(--bg));
+  --line-3: color-mix(in srgb, var(--ink-3) 78%, var(--bg));
+  /* The edge of something selected or accented. */
+  --accent-line: color-mix(in srgb, var(--accent) 45%, var(--surface));
 
-  /* ── Semantic status. Deliberately not accent-derived: an error must not
-        change colour just because it happened inside the green app. ── */
-  --good: #3fb950;
-  --warn: #d29922;
-  --bad: #f85149;
+  /* One low, tinted lift for things that sit above the page. Light theme only. */
+  --sh:
+    0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent),
+    0 14px 30px -20px color-mix(in srgb, var(--ink) 28%, transparent);
 
-  /* ── Type ── */
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-heading: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* ── Motion ── */
+  --t-instant: 100ms;
+  --t-fast: 160ms;
+  --t-base: 240ms;
+  --t-enter: 400ms;
+  --stagger: 50ms;
+  --e-out: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --e-standard: cubic-bezier(0.2, 0, 0, 1);
+  --e-micro: cubic-bezier(0.2, 0, 0.38, 0.9);
+
+  /* ── Type. The Arabic face follows each Latin one, so mixed text never falls
+        back to a system font. ── */
+  --f-serif: 'IBM Plex Serif', 'IBM Plex Sans Arabic', Georgia, 'Times New Roman', serif;
+  --f-sans:
+    'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --f-mono:
+    'IBM Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
 
   /* Fixed rem steps, not clamp. These are application UIs, not landing pages;
-     fluid type in a data table makes column widths jump on resize. */
-  --step--2: 0.6875rem;
+     fluid type in a data table makes column widths jump on resize. Nothing is
+     set below 12px. */
+  --step--2: 0.75rem;
   --step--1: 0.8125rem;
   --step-0: 0.9375rem;
   --step-1: 1.0625rem;
@@ -75,28 +220,18 @@
   --space-2xl: 48px;
   --space-3xl: 64px;
 
-  /* ── Motion (portfolio, verbatim) ── */
-  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-  --duration-fast: 150ms;
-  --duration-normal: 300ms;
-  --duration-slow: 600ms;
-  --color-shift: 0.8s ease;
-
-  /* ── Shape ── */
-  --radius-panel: 20px;
-  --radius-card: 14px;
-  --radius-control: 10px;
-  --radius-pill: 100px;
-
   --measure: 68ch;
 
   /* Height of the sticky "in development" strip. Layouts that size themselves
      against the viewport subtract this; if the banner is ever removed, set it
      to 0 and every one of them corrects itself. */
-  --labs-banner-h: 32px;
+  --labs-banner-h: 40px;
+}
 
-  color-scheme: dark;
+:root[data-theme='dark'] {
+  --sh: none;
+  --fill: color-mix(in srgb, var(--ink) 8%, var(--bg));
+  --fill-2: color-mix(in srgb, var(--ink) 14%, var(--bg));
 }
 
 /* ═══ RESET ═══
@@ -105,107 +240,125 @@
    It did, briefly, and that was a bad call: a blanket `* { margin: 0 }` in a
    theme that six existing apps opt into silently deletes the vertical rhythm of
    every one that was relying on the browser's default paragraph and heading
-   margins — which was five of the six. Nothing errors; the text just closes up.
+   margins, which was five of the six. Nothing errors; the text just closes up.
    An app that wants a hard reset does it in its own stylesheet, where the
    consequences are visible to whoever wrote the layout. */
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-html, body { margin: 0; padding: 0; }
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
 
 html {
   font-size: 16px;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  /* The accent tween itself. */
-  transition: --accent-r var(--color-shift), --accent-g var(--color-shift), --accent-b var(--color-shift);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  font-family: var(--font-body);
+  font-family: var(--f-sans);
   font-size: var(--step-0);
   line-height: 1.6;
-  background-color: var(--darker);
-  color: var(--white);
+  background-color: var(--bg);
+  color: var(--ink);
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
-  font-weight: 700;
+/* Family only. Size and line-height stay each app's business, but no control
+   is left in the system font. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* The two levels that name a page and its parts are set in the serif, as on the
+   portfolio. Everything below them is interface, and stays in the sans. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--ink);
   line-height: 1.2;
-  color: #fff;
   text-wrap: balance;
 }
-h1 { font-size: var(--step-3); letter-spacing: -0.02em; }
-h2 { font-size: var(--step-2); letter-spacing: -0.01em; }
+h1,
+h2 {
+  font-family: var(--f-serif);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--f-sans);
+  font-weight: 600;
+}
+h1 { font-size: var(--step-3); }
+h2 { font-size: var(--step-2); }
 h3 { font-size: var(--step-1); }
 
-p { color: var(--silver); }
+p { color: var(--ink-2); }
 p, li { text-wrap: pretty; }
 
+/* Underlined, so a link never depends on its colour alone. */
 a {
-  color: var(--accent);
-  text-decoration: none;
-  transition: color var(--duration-fast) var(--ease-smooth);
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color var(--t-fast) var(--e-micro);
 }
-a:hover { color: #fff; }
+a:hover { text-decoration-thickness: 2px; }
 
-code, pre, kbd, samp { font-family: var(--font-mono); font-size: 0.875em; }
+code, pre, kbd, samp { font-family: var(--f-mono); font-size: 0.875em; }
 
-/* Focus is never removed, only restyled. Two rings so it stays visible on both
-   the near-black page and the lighter glass surfaces sitting on top of it. */
+/* Focus is never removed, only restyled. Ink, not the accent: it has to show on
+   an accent-filled button too. */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
-::selection { background: var(--accent); color: var(--dark); }
+::selection { background: var(--accent-soft); color: var(--ink); }
 
-::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--accent-soft); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--accent-muted); }
-
-/* ═══ GLASS ═══
-   Transparent on purpose — the starfield behind is meant to show through, and
-   an opaque panel would turn the ambient layer into wallpaper nobody sees. */
+/* ═══ SURFACES ═══
+   Solid, with a hairline and, in the light theme, one low shadow. A panel is a
+   sheet on the page; a card is a row or tile inside one. */
 .labs-panel {
-  background: rgba(13, 27, 42, 0.28);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-panel);
-  transition: border-color var(--color-shift), box-shadow var(--color-shift);
-  box-shadow:
-    0 0 40px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.04),
-    inset 0 0 60px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.02);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh);
 }
 
 .labs-card {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: var(--radius-card);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
   padding: var(--space-md) var(--space-lg);
   transition:
-    background var(--duration-normal) var(--ease-smooth),
-    border-color var(--duration-normal) var(--ease-smooth),
-    transform var(--duration-normal) var(--ease-out-quart),
-    box-shadow var(--duration-normal) var(--ease-smooth);
+    background-color var(--t-fast) var(--e-micro),
+    border-color var(--t-fast) var(--e-micro);
 }
 
-/* Lift only where the card is actually a target. A static card that rises on
-   hover promises a click that never happens. */
+/* Only where the card is actually a target. A static card that reacts to the
+   pointer promises a click that never happens. */
 .labs-card--interactive:hover,
 .labs-card--interactive:focus-visible {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: var(--accent-border);
-  transform: translateY(-2px);
-  box-shadow:
-    0 16px 48px rgba(0, 0, 0, 0.3),
-    0 0 20px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.06);
+  background: var(--fill);
+  border-color: var(--line-2);
 }
 
 /* ═══ CONTROLS ═══
@@ -214,125 +367,100 @@ code, pre, kbd, samp { font-family: var(--font-mono); font-size: 0.875em; }
    whatever class name it already had, because six apps that each invented their
    own button is exactly what made the set look unrelated.
 
-   No button is ever a solid block of accent with inverted text, and that is a
-   measured decision rather than a stylistic one. The six accents span a wide
-   lightness range: white text on the teal is 2.17:1 and on the green 1.93:1 —
-   illegible — while dark text on the violet is 4.11:1, which fails AA for
-   text this size. There is no single "on-accent" colour that works across the
-   set, so a filled button would need a per-app exception and would eventually
-   get one wrong.
-
-   Accent AS TEXT on this background needs no exception: it measures 4.55:1
-   (violet) to 9.97:1 (green), all passing AA. It is also what the portfolio
-   already does — .available-badge, .social-link:hover, .tab.active are all
-   accent-on-tint, and there is not one filled button on abdash.net.
-
-   Primary and secondary are therefore separated by the WEIGHT of the tint, not
-   by inverting the text. */
+   The portfolio's buttons: a pill, quiet by default, and filled with the accent
+   for the one action a screen most wants you to take. They are smaller here
+   than there, because an application has many of them on a screen and a page of
+   prose has two; on a touch screen they grow back to a comfortable target. */
 .labs-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-md);
-  border-radius: var(--radius-control);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--white);
-  font: 500 var(--step--1) / 1.2 var(--font-body);
+  min-block-size: 36px;
+  padding: 6px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  color: var(--ink);
+  font: 500 var(--step--1) / 1.3 var(--f-sans);
   text-decoration: none;
   cursor: pointer;
   transition:
-    background var(--duration-fast) var(--ease-smooth),
-    border-color var(--duration-fast) var(--ease-smooth),
-    color var(--duration-fast) var(--ease-smooth),
-    transform var(--duration-fast) var(--ease-out-quart);
+    background-color var(--t-fast) var(--e-micro),
+    border-color var(--t-fast) var(--e-micro),
+    color var(--t-fast) var(--e-micro),
+    translate var(--t-instant) var(--e-micro);
 }
-.labs-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: var(--accent-border);
-  color: #fff;
-  transform: translateY(-1px);
-}
-.labs-btn:active:not(:disabled) { transform: translateY(0); }
-.labs-btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+.labs-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 15%, var(--bg)); }
+.labs-btn:active:not(:disabled) { translate: 0 1px; }
+.labs-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* The one action a screen most wants you to take. */
 .labs-btn--primary {
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
+  background: var(--accent);
+  color: var(--on-accent);
 }
-.labs-btn--primary:hover:not(:disabled) {
-  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.24);
-  border-color: var(--accent-muted);
-  color: var(--accent);
-  box-shadow: 0 0 20px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.12);
-}
+.labs-btn--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 84%, var(--ink)); }
 
 /* Reads as prose, not furniture. */
 .labs-btn--ghost {
-  border-color: transparent;
   background: transparent;
-  color: var(--silver);
+  color: var(--ink-2);
 }
 .labs-btn--ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05);
-  color: #fff;
+  background: var(--fill);
+  color: var(--ink);
 }
 
 .labs-btn--danger {
-  border-color: rgba(248, 81, 73, 0.32);
-  background: rgba(248, 81, 73, 0.08);
+  border-color: color-mix(in srgb, var(--bad) 32%, var(--surface));
+  background: var(--bad-soft);
   color: var(--bad);
 }
 .labs-btn--danger:hover:not(:disabled) {
-  background: rgba(248, 81, 73, 0.16);
-  border-color: rgba(248, 81, 73, 0.5);
-  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 55%, var(--surface));
+  background: color-mix(in srgb, var(--bad) 14%, var(--surface));
 }
 
-.labs-btn--sm { padding: 5px 10px; font-size: var(--step--2); }
+.labs-btn--sm { min-block-size: 30px; padding: 4px 12px; font-size: var(--step--2); }
+
+@media (pointer: coarse) {
+  .labs-btn { min-block-size: 44px; }
+  .labs-btn--sm { min-block-size: 40px; }
+}
 
 .labs-input,
 .labs-select,
 .labs-textarea {
   width: 100%;
+  min-block-size: 40px;
   padding: var(--space-xs) var(--space-sm);
-  border-radius: var(--radius-control);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--white);
-  font: 400 var(--step-0) / 1.5 var(--font-body);
-  transition: border-color var(--duration-fast) var(--ease-smooth), background var(--duration-fast) var(--ease-smooth);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-3);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--step-0) / 1.5 var(--f-sans);
+  transition: border-color var(--t-fast) var(--e-micro);
 }
-.labs-input::placeholder, .labs-textarea::placeholder { color: rgba(160, 164, 168, 0.55); }
-.labs-input:focus, .labs-select:focus, .labs-textarea:focus {
-  border-color: var(--accent-border);
-  background: rgba(255, 255, 255, 0.05);
-}
+.labs-input::placeholder, .labs-textarea::placeholder { color: var(--ink-3); opacity: 1; }
+.labs-input:hover, .labs-select:hover, .labs-textarea:hover { border-color: var(--ink-3); }
 
 /* ═══ BADGE ═══ */
 .labs-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  background: var(--accent-glow);
-  border: 1px solid var(--accent-border);
-  color: var(--accent);
-  transition: color var(--color-shift), border-color var(--color-shift), background var(--color-shift);
+  padding: 3px 11px;
+  border-radius: var(--r-pill);
+  font-weight: 500;
+  font-size: var(--step--1);
+  line-height: 1.55;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
 }
 .labs-badge--quiet {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.08);
-  color: var(--silver);
+  background: var(--fill);
+  color: var(--ink-2);
 }
 
 .labs-dot {
@@ -365,47 +493,57 @@ code, pre, kbd, samp { font-family: var(--font-mono); font-size: 0.875em; }
 }
 
 .labs-rise {
-  animation: labs-rise var(--duration-slow) var(--ease-out-quart) both;
-  animation-delay: calc(var(--i, 0) * 70ms);
+  animation: labs-rise var(--t-enter) var(--e-out) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 .labs-fade {
-  animation: labs-fade var(--duration-normal) var(--ease-smooth) both;
-  animation-delay: calc(var(--i, 0) * 70ms);
+  animation: labs-fade var(--t-base) var(--e-micro) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 
 /* Height that animates without animating height. */
 .labs-collapse {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--duration-normal) var(--ease-smooth);
+  transition: grid-template-rows var(--t-base) var(--e-standard);
 }
 .labs-collapse[data-open='true'] { grid-template-rows: 1fr; }
 .labs-collapse > * { overflow: hidden; }
 
 /* Loading that reads as work in progress rather than a frozen screen. */
 .labs-skeleton {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.03) 25%,
-    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08) 50%,
-    rgba(255, 255, 255, 0.03) 75%
-  );
+  background: linear-gradient(90deg, var(--fill) 25%, var(--fill-2) 50%, var(--fill) 75%);
   background-size: 200% 100%;
   animation: labs-shimmer 1.4s linear infinite;
-  border-radius: var(--radius-control);
+  border-radius: var(--r-sm);
 }
 
-/* ═══ AMBIENT LAYER ═══ */
-.labs-starfield {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
+/* ═══ BEFORE THE APP ═══
+   AuthGate from @labs/platform: the moment an app has no session yet, and the
+   sentence it shows if it cannot get one. */
+.auth-gate {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-md);
+  min-block-size: calc(100dvh - var(--labs-banner-h));
+  padding: var(--space-xl) var(--space-md);
+  color: var(--ink-2);
+  text-align: center;
 }
-/* Anything that should sit above the starfield rather than under it. */
-.labs-above { position: relative; z-index: 1; }
+.auth-gate p { margin: 0; }
+.auth-gate .error { max-inline-size: 36rem; color: var(--bad); }
+
+/* ═══ THE APP ═══
+   AppShell's wrapper. Its own stacking context, so nothing an app positions can
+   climb over the banner or the byline by accident. */
+.labs-app { position: relative; z-index: 1; }
+
+/* The theme changes as one cross-fade, not element by element. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--t-base);
+}
 
 /* ═══ REDUCED MOTION ═══
    Honoured properly: the entrance animations resolve to their final state

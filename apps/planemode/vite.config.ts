@@ -28,8 +28,10 @@ export default defineConfig({
         start_url: '/planemode/',
         scope: '/planemode/',
         display: 'standalone',
-        background_color: '#101014',
-        theme_color: '#101014',
+        // The page and the banner in the light theme, which is what every
+        // visitor gets first: the splash screen should be the first paint.
+        background_color: '#fcfdfe',
+        theme_color: '#f1f4f8',
         icons: [
           { src: '/planemode/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/planemode/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -40,7 +42,14 @@ export default defineConfig({
         // Never precache model weights. They are gigabytes, WebLLM caches them
         // itself from the HuggingFace CDN, and Cloudflare Pages refuses files
         // over 25 MiB anyway. The glob is an allowlist of shell assets only.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        //
+        // Fonts: only the Latin files, which is what the shell is written in.
+        // The build also emits every other script IBM Plex covers, and
+        // precaching those would have every visitor download a megabyte of
+        // Cyrillic, Greek and Arabic they will mostly never see. A script
+        // outside Latin still loads on demand, and falls back to a system font
+        // if it is first needed with the network already off.
+        globPatterns: ['**/*.{js,css,html,svg,png}', '**/*-latin-[0-9]*.woff2'],
         globIgnores: ['**/*.wasm', '**/*.bin', '**/*.params', '**/model*/**'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/planemode/index.html',

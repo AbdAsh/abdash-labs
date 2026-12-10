@@ -13,7 +13,7 @@ if (!root) throw new Error('#root is missing from index.html')
 // canvas, and a dense constellation behind a graph reads as a second graph.
 createRoot(root).render(
   <StrictMode>
-    <AppShell app="graphread" density={70}>
+    <AppShell app="graphread">
       <AuthGate>
         <App />
       </AuthGate>

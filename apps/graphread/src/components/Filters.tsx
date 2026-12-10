@@ -1,6 +1,6 @@
 import type { Graph } from '../lib/graph'
 import { ENTITY_TYPES, type EntityType } from '../lib/validate'
-import { TYPE_COLORS, TYPE_LABELS } from './types'
+import { TYPE_LABELS, typeColor } from './types'
 
 export interface FiltersProps {
   graph: Graph
@@ -44,7 +44,7 @@ export function Filters({
               aria-pressed={on}
               onClick={() => onToggleType(type)}
             >
-              <span className="type-dot" style={{ background: TYPE_COLORS[type] }} />
+              <span className="type-dot" style={{ background: typeColor(type) }} />
               {TYPE_LABELS[type]}
               <span className="chip-count">{counts.get(type)}</span>
             </button>

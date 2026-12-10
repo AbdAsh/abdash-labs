@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ForceGraph2D from 'react-force-graph-2d'
+import { token, useThemed } from '@labs/ui'
 import { degrees, neighbourhood, type Graph } from '../lib/graph'
-import type { EntityType } from '../lib/validate'
-import { TYPE_COLORS } from './types'
+import { ENTITY_TYPES, type EntityType } from '../lib/validate'
 
 /**
  * The force-directed canvas.
@@ -22,7 +22,47 @@ import { TYPE_COLORS } from './types'
  * position, so every chunk that lands would fling the whole layout apart and
  * re-settle it. Keeping the object keeps its position and velocity, and the
  * graph grows by accretion — which is the thing that is nice to watch.
+ *
+ * A canvas does not follow the theme by itself. Every colour drawn here is read
+ * from the design tokens (`readPaint`), and read again when the theme changes,
+ * so the graph is ink on a white page in one theme and light on dark in the
+ * other, with the same entity colours as the filter bar.
  */
+
+/** Everything the canvas draws with, resolved from the tokens. */
+interface Paint {
+  types: Record<EntityType, string>
+  /** Labels, and the ring and the edge that are selected. */
+  ink: string
+  /** Drawn behind a label, so it stays readable where it crosses an edge. */
+  halo: string
+  link: string
+  linkOn: string
+  linkOff: string
+  font: string
+}
+
+/** `#rrggbb` at an opacity. The graph library is handed plain rgba(), which it can always parse. */
+function alpha(hex: string, opacity: number): string {
+  const n = Number.parseInt(hex.replace('#', ''), 16)
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${opacity})`
+}
+
+function readPaint(): Paint {
+  const types = {} as Record<EntityType, string>
+  for (const type of ENTITY_TYPES) types[type] = token(`--type-${type}`)
+  const ink = token('--ink')
+  const quiet = token('--ink-3')
+  return {
+    types,
+    ink,
+    halo: token('--bg'),
+    link: alpha(quiet, 0.5),
+    linkOn: alpha(token('--ink-2'), 0.9),
+    linkOff: alpha(quiet, 0.12),
+    font: token('--f-sans'),
+  }
+}
 
 interface SimNode {
   id: string
@@ -96,6 +136,7 @@ export function GraphView({
   const engine = useRef<any>(null)
   const [size, setSize] = useState({ width: 800, height: 600 })
   const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const paint = useThemed(readPaint)
 
   // Reduced motion is settled once, at mount: a force layout that re-settles
   // mid-session because the OS preference flipped would be its own animation.
@@ -202,12 +243,15 @@ export function GraphView({
       ctx.globalAlpha = dimmed ? 0.15 : 1
       ctx.beginPath()
       ctx.arc(x, y, r, 0, 2 * Math.PI)
-      ctx.fillStyle = TYPE_COLORS[node.type] ?? '#9aa3b0'
+      ctx.fillStyle = paint.types[node.type] ?? paint.types.date
       ctx.fill()
 
       if (node.id === selectedNodeId) {
+        // A ring with a gap, so it reads as "selected" on any node colour.
+        ctx.beginPath()
+        ctx.arc(x, y, r + 3 / scale, 0, 2 * Math.PI)
         ctx.lineWidth = 2 / scale
-        ctx.strokeStyle = '#ffffff'
+        ctx.strokeStyle = paint.ink
         ctx.stroke()
       }
 
@@ -215,15 +259,20 @@ export function GraphView({
       const worthLabelling = labelEveryone || node.degree > 2 || node.id === selectedNodeId
       if (worthLabelling && (scale > 1.1 || node.degree > 2)) {
         const fontSize = Math.max(9, 12 / scale)
-        ctx.font = `${fontSize}px system-ui, sans-serif`
+        const labelY = y + r + (node.id === selectedNodeId ? 6 : 3) / scale
+        ctx.font = `${node.id === selectedNodeId ? 600 : 400} ${fontSize}px ${paint.font}`
         ctx.textAlign = 'center'
         ctx.textBaseline = 'top'
-        ctx.fillStyle = 'rgba(233, 237, 243, 0.92)'
-        ctx.fillText(node.name, x, y + r + 2 / scale)
+        ctx.lineJoin = 'round'
+        ctx.lineWidth = 3 / scale
+        ctx.strokeStyle = paint.halo
+        ctx.strokeText(node.name, x, labelY)
+        ctx.fillStyle = paint.ink
+        ctx.fillText(node.name, x, labelY)
       }
       ctx.globalAlpha = 1
     },
-    [highlighted, labelEveryone, radius, selectedNodeId],
+    [highlighted, labelEveryone, paint, radius, selectedNodeId],
   )
 
   const drawNodeHitArea = useCallback(
@@ -238,12 +287,12 @@ export function GraphView({
 
   const linkColor = useCallback(
     (link: SimLink) => {
-      if (link.id === selectedEdgeId) return 'rgba(255,255,255,0.9)'
-      if (!highlighted) return 'rgba(150,163,184,0.35)'
+      if (link.id === selectedEdgeId) return paint.ink
+      if (!highlighted) return paint.link
       const on = highlighted.has(linkEnd(link.source)) && highlighted.has(linkEnd(link.target))
-      return on ? 'rgba(203,213,225,0.75)' : 'rgba(150,163,184,0.07)'
+      return on ? paint.linkOn : paint.linkOff
     },
-    [highlighted, selectedEdgeId],
+    [highlighted, paint, selectedEdgeId],
   )
 
   const handleNodeDragEnd = useCallback(

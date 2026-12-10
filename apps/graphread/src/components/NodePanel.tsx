@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { Graph, GraphEdge } from '../lib/graph'
 import type { ResolvedNode } from '../lib/resolve'
-import { TYPE_COLORS } from './types'
+import { typeColor } from './types'
 
 /**
  * The provenance panel — the reason to trust the graph at all.
@@ -61,7 +61,7 @@ export function NodePanel({
   return (
     <aside className="panel" aria-label={`Details for ${node.name}`}>
       <header className="panel-head">
-        <span className="type-dot" style={{ background: TYPE_COLORS[node.type] }} />
+        <span className="type-dot" style={{ background: typeColor(node.type) }} />
         <div>
           <h2>{node.name}</h2>
           <p className="panel-sub">

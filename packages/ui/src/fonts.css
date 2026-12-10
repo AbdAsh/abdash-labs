@@ -1,0 +1,22 @@
+/*
+ * IBM Plex, served from this origin: Serif for headings, Sans for text and
+ * controls, Mono for numbers and code, Sans Arabic for Arabic.
+ *
+ * The same faces and weights as abdash.net. Each import declares every script
+ * the weight covers with a unicode-range per script, so a visitor downloads
+ * only the files their page uses, and nothing is fetched from a font service.
+ * PlaneMode depends on that: its shell has to load with the network off.
+ */
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/400-italic.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-serif/400.css';
+@import '@fontsource/ibm-plex-serif/400-italic.css';
+@import '@fontsource/ibm-plex-serif/500.css';
+@import '@fontsource/ibm-plex-serif/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
