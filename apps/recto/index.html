@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-app="recto">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,12 +8,10 @@
       name="description"
       content="Multi-document notebooks you can question, where every answer carries its sources."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Noto+Naskh+Arabic:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="theme-color" content="#f1f4f8" />
+    <!-- Dark is a choice the visitor made earlier; apply it before the first
+         paint. Kept identical to THEME_BOOT in @labs/ui by a test. -->
+    <script>try{if(localStorage.getItem('abdash:theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]')?.setAttribute('content','#0d1727')}}catch(e){}</script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   </head>
   <body>

@@ -46,4 +46,23 @@ for (const app of APPS) {
 // Landing page and routing rules sit at the origin root.
 if (existsSync('apps/_shell')) cpSync('apps/_shell', 'dist', { recursive: true })
 if (existsSync('public')) cpSync('public', 'dist', { recursive: true })
+
+// The 404 page is plain HTML that no bundler sees, so it cannot import the
+// fonts the apps bundle. It gets the three files it uses at a fixed address
+// instead, copied from the same packages, so it is set in the same typeface as
+// everything else on the origin and still asks no font service for anything.
+const SHELL_FONTS = [
+  '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2',
+  '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2',
+  '@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-500-normal.woff2',
+]
+mkdirSync('dist/fonts', { recursive: true })
+for (const file of SHELL_FONTS) {
+  const from = `node_modules/${file}`
+  if (!existsSync(from)) {
+    console.error(`missing ${from} — run npm install`)
+    process.exit(1)
+  }
+  cpSync(from, `dist/fonts/${file.split('/').pop()}`)
+}
 console.log(`built: ${APPS.join(', ') || '(none yet)'}`)

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-app="raglab">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,16 +8,10 @@
       name="description"
       content="Benchmark chunking, embedding and retrieval configurations side by side with hit@k and MRR against labelled gold spans, then share the result as a permalink."
     />
-<text y='26' font-size='26'>&#128300;</text></svg>" />
-      <meta name="theme-color" content="#070f18" />
-    <!-- Same two families abdash.net loads, requested identically so a visitor
-         arriving from the portfolio hits a warm cache and sees no swap. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="theme-color" content="#f1f4f8" />
+    <!-- Dark is a choice the visitor made earlier; apply it before the first
+         paint. Kept identical to THEME_BOOT in @labs/ui by a test. -->
+    <script>try{if(localStorage.getItem('abdash:theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]')?.setAttribute('content','#0d1727')}}catch(e){}</script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   </head>
   <body>

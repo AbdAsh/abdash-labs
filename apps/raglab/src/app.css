@@ -1,48 +1,42 @@
 /* RAG Lab — a measurement instrument, styled like one.
-   Dark, dense, tabular figures everywhere a number appears. */
+   Dense, tabular figures everywhere a number appears. */
 
-/* On the house theme from @labs/ui. `--accent` and `--warn` are absent on
-   purpose: both are inherited, the first so AppShell can set RAG Lab's blue and
-   the starfield can read it, the second because a warning should look the same
-   in every app on this origin. */
+/* On the house theme from @labs/ui. The page, the ink, the lines and RAG Lab's
+   blue all come from there (data-app="raglab" on <html> picks the accent), in
+   both themes. The names below are the ones this file already spoke, pointed at
+   the shared system; a warning looks the same in every app on this origin. */
 :root {
-  --accent-r: 78;
-  --accent-g: 168;
-  --accent-b: 245;
-
-  --panel: rgba(13, 27, 42, 0.28);
-  --sunk: rgba(0, 0, 0, 0.22);
-  --line: rgba(255, 255, 255, 0.08);
-  --ink: var(--white);
-  --dim: var(--silver);
+  --panel: var(--surface);
+  --sunk: var(--bg-2);
+  --dim: var(--ink-3);
   --ok: var(--good);
   --danger: var(--bad);
-  --radius: var(--radius-card);
+  --radius: var(--r-lg);
 }
 
 body {
   margin: 0;
-  background: var(--darker);
+  background: var(--bg);
   color: var(--ink);
-  font: 15px/1.6 var(--font-body);
+  font: 15px/1.6 var(--f-sans);
   -webkit-text-size-adjust: 100%;
 }
 
 .app {
   max-width: 62rem;
   margin: 0 auto;
-  padding: 1.5rem 1rem 5rem;
+  padding: 1.75rem 1rem 5rem;
 }
 
 .app-header h1 {
   margin: 0;
-  font-size: clamp(1.75rem, 5vw, 2.5rem);
-  letter-spacing: -0.02em;
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
 }
 
 .tagline {
-  margin: 0.35rem 0 1rem;
-  color: var(--dim);
+  margin: 0.4rem 0 1.1rem;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
   max-width: 44rem;
 }
 
@@ -50,27 +44,25 @@ body {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 1.1rem 1.15rem;
-  margin: 1rem 0;
+  box-shadow: var(--sh);
+  padding: 1.3rem 1.4rem;
+  margin: 1.1rem 0;
 }
 
 .panel h2 {
-  margin: 0 0 0.35rem;
-  font-size: 1.05rem;
-  letter-spacing: 0.01em;
+  margin: 0 0 0.4rem;
+  font-size: 1.3rem;
 }
 
 .panel h4 {
-  margin: 1rem 0 0.4rem;
-  font-size: 0.85rem;
-  color: var(--dim);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  margin: 1.1rem 0 0.4rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
 }
 
 .lede {
   margin: 0 0 1rem;
-  color: var(--dim);
+  color: var(--ink-2);
   font-size: 0.9rem;
   max-width: 46rem;
 }
@@ -83,69 +75,70 @@ button {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  font: 500 var(--step--1)/1.2 var(--font-body);
+  min-block-size: 36px;
+  font: 500 var(--step--1)/1.3 var(--f-sans);
   cursor: pointer;
-  border-radius: var(--radius-control);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--white);
-  padding: 0.45rem 0.85rem;
+  border-radius: var(--r-pill);
+  border: 1px solid transparent;
+  background: var(--fill-2);
+  color: var(--ink);
+  padding: 6px 16px;
   transition:
-    background var(--duration-fast) var(--ease-smooth),
-    border-color var(--duration-fast) var(--ease-smooth),
-    color var(--duration-fast) var(--ease-smooth),
-    transform var(--duration-fast) var(--ease-out-quart);
+    background-color var(--t-fast) var(--e-micro),
+    border-color var(--t-fast) var(--e-micro),
+    color var(--t-fast) var(--e-micro),
+    translate var(--t-instant) var(--e-micro);
 }
 
-button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: var(--accent-border);
-  color: #fff;
-  transform: translateY(-1px);
-}
-button:active:not(:disabled) { transform: translateY(0); }
-button:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 15%, var(--bg)); }
+button:active:not(:disabled) { translate: 0 1px; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
 button:focus-visible, input:focus-visible, summary:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
 button.primary {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent);
-  font-weight: 600;
-  padding: 0.55rem 1.1rem;
+  min-block-size: 40px;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 8px 20px;
 }
 
-button.primary:hover:not(:disabled) {
-  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.24);
-  border-color: var(--accent-muted);
-  color: var(--accent);
-  box-shadow: 0 0 20px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.12);
-}
+button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 84%, var(--ink)); }
 
-button.secondary { background: transparent; border-color: transparent; color: var(--dim); }
-button.secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.05); color: #fff; }
+button.secondary { background: transparent; color: var(--ink-2); }
+button.secondary:hover:not(:disabled) { background: var(--fill); color: var(--ink); }
 
-button.danger { background: rgba(248, 81, 73, 0.08); color: var(--danger); border-color: rgba(248, 81, 73, 0.32); }
-button.danger:hover:not(:disabled) {
-  background: rgba(248, 81, 73, 0.16);
-  border-color: rgba(248, 81, 73, 0.5);
+button.danger {
+  background: var(--bad-soft);
   color: var(--danger);
+  border-color: color-mix(in srgb, var(--bad) 32%, var(--surface));
+}
+button.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bad) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--bad) 55%, var(--surface));
 }
 
 .chip {
-  padding: 0.3rem 0.7rem;
-  border-radius: 999px;
+  min-block-size: 32px;
+  padding: 4px 14px;
+  background: var(--fill);
   font-size: 0.85rem;
-  color: var(--dim);
+  color: var(--ink-2);
 }
 
-.chip-on {
-  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.14);
-  border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55);
-  color: var(--accent);
+.chip-on,
+.chip-on:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-ink);
+}
+.chip-on:hover:not(:disabled) { border-color: var(--accent); }
+
+@media (pointer: coarse) {
+  button { min-block-size: 44px; }
+  .chip { min-block-size: 40px; }
 }
 
 .toolbar {
@@ -160,23 +153,24 @@ button.danger:hover:not(:disabled) {
 
 .upload span {
   display: inline-block;
-  padding: 0.4rem 0.75rem;
-  border: 1px dashed var(--line);
-  border-radius: 7px;
-  color: var(--dim);
+  padding: 0.4rem 0.9rem;
+  border: 1px dashed var(--line-3);
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
   cursor: pointer;
   font-size: 0.9rem;
 }
 
-.upload:hover span { border-color: var(--accent); color: var(--accent); }
+.upload:hover span { border-color: var(--accent); color: var(--accent-ink); }
 
 input[type="text"] {
   width: 100%;
+  min-block-size: 40px;
   font: inherit;
-  padding: 0.45rem 0.6rem;
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid var(--line);
-  border-radius: 7px;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-sm);
   color: var(--ink);
 }
 
@@ -188,7 +182,7 @@ input[type="text"] {
   cursor: pointer;
 }
 
-.toggle input { margin-top: 0.3rem; flex: none; }
+.toggle input { margin-top: 0.3rem; flex: none; accent-color: var(--accent); }
 .toggle em { display: block; color: var(--dim); font-size: 0.82rem; font-style: normal; }
 
 /* --- matrix --- */
@@ -198,7 +192,7 @@ input[type="text"] {
   grid-template-columns: 13rem 1fr;
   gap: 0.6rem;
   align-items: baseline;
-  padding: 0.45rem 0;
+  padding: 0.55rem 0;
   border-top: 1px solid var(--line);
 }
 
@@ -216,17 +210,17 @@ input[type="text"] {
   border-top: 1px solid var(--line);
 }
 
-.estimate dt { color: var(--dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
-.estimate dd { margin: 0.15rem 0 0; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.estimate dt { color: var(--dim); font-size: 0.8125rem; font-weight: 500; }
+.estimate dd { margin: 0.15rem 0 0; font-family: var(--f-mono); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 
 /* --- questions --- */
 
 .questions { list-style: decimal; padding-left: 1.4rem; margin: 0; }
 .questions li { margin-bottom: 1rem; }
 .questions li.invalid {
-  border: 1px solid rgba(210, 153, 34, 0.32);
-  background: rgba(210, 153, 34, 0.07);
-  border-radius: var(--radius-control);
+  border: 1px solid color-mix(in srgb, var(--warn) 32%, var(--surface));
+  background: var(--warn-soft);
+  border-radius: var(--r-sm);
   padding: 0.35rem 0.6rem;
   margin-left: -0.6rem;
 }
@@ -235,18 +229,18 @@ input[type="text"] {
   margin: 0.4rem 0;
   font-size: 0.85rem;
   line-height: 1.55;
-  background: rgba(0, 0, 0, 0.22);
+  background: var(--sunk);
   border: 1px solid var(--line);
-  border-radius: 7px;
-  padding: 0.5rem 0.6rem;
+  border-radius: var(--r-sm);
+  padding: 0.55rem 0.7rem;
 }
 
 .gold-preview.empty { color: var(--dim); font-style: italic; }
-.gold-preview mark { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.22); color: var(--ink); border-radius: 3px; padding: 0 2px; }
+.gold-preview mark { background: color-mix(in srgb, var(--accent) 24%, var(--surface)); color: var(--ink); border-radius: 3px; padding: 0 2px; }
 .row-actions { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
 
 .document { margin-top: 1rem; }
-.document summary { cursor: pointer; color: var(--dim); font-size: 0.88rem; }
+.document summary { cursor: pointer; color: var(--ink-2); font-size: 0.88rem; }
 
 .document-text {
   margin: 0.6rem 0 0;
@@ -254,10 +248,10 @@ input[type="text"] {
   overflow: auto;
   white-space: pre-wrap;
   word-break: break-word;
-  font: 13px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
-  background: rgba(0, 0, 0, 0.22);
+  font: 13px/1.7 var(--f-mono);
+  background: var(--sunk);
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--r-sm);
   padding: 0.8rem;
   user-select: text;
 }
@@ -267,16 +261,15 @@ input[type="text"] {
 .mode-switch { margin: 0 0 0.35rem; font-size: 0.82rem; }
 .mode-switch .dim { font-size: 0.8rem; }
 
-.example-head { border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.35); }
+.example-head { border-color: var(--accent-line); }
 
 /* The date is the claim. It says a machine ran this on a day against a live
    service, which is the difference between a benchmark and a screenshot. */
 .example-label {
   margin: 0 0 0.7rem;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent-ink);
 }
 
 .example-meta { margin-top: 0.55rem; line-height: 1.6; }
@@ -285,7 +278,7 @@ input[type="text"] {
 .example-actions .dim { font-size: 0.82rem; }
 
 .outcome-split { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
-.outcome-split li { padding: 0.3rem 0; border-top: 1px solid var(--line); }
+.outcome-split li { padding: 0.35rem 0; border-top: 1px solid var(--line); }
 .outcome-split li:first-child { border-top: none; }
 .outcome-split li.empty { color: var(--dim); }
 .outcome-split em { font-style: normal; }
@@ -293,7 +286,9 @@ input[type="text"] {
 .outcome-split strong {
   display: inline-block;
   min-width: 2.6rem;
-  font-size: 1.05rem;
+  font-family: var(--f-mono);
+  font-size: 1rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -302,10 +297,9 @@ input[type="text"] {
 /* --- results --- */
 
 .verdict {
-  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.09);
-  border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
-  border-radius: 7px;
-  padding: 0.6rem 0.75rem;
+  background: var(--accent-soft);
+  border-radius: var(--r-md);
+  padding: 0.7rem 0.9rem;
   margin-bottom: 0.9rem;
   font-size: 0.92rem;
 }
@@ -313,26 +307,24 @@ input[type="text"] {
 .table-scroll { overflow-x: auto; }
 
 table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 34rem; }
-th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); }
-th { color: var(--dim); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); }
+th { color: var(--dim); font-weight: 600; font-size: 0.8125rem; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-tr.winner td { background: rgba(63, 185, 80, 0.07); }
+td.num { font-family: var(--f-mono); font-size: 0.85rem; }
+tr.winner td { background: var(--good-soft); }
 
-.bar { position: relative; display: inline-block; padding-right: 0.2rem; }
+/* The score as a bar beside its number. The bar is a track inside the cell,
+   filled to --w: it used to hang outside the cell to the left, where it ran
+   through the figure in the next column. */
+.bar { display: inline-flex; align-items: center; gap: 0.6rem; }
 
 .bar::before {
   content: "";
-  position: absolute;
-  right: 100%;
-  top: 50%;
-  transform: translateY(-50%);
-  width: var(--w);
-  max-width: 6rem;
-  height: 5px;
+  flex: none;
+  inline-size: 3.5rem;
+  block-size: 6px;
   border-radius: 3px;
-  background: var(--accent);
-  opacity: 0.5;
-  margin-right: 0.5rem;
+  background: linear-gradient(to right, var(--accent) var(--w), var(--fill-2) var(--w));
 }
 
 .chart { width: 100%; min-height: 280px; }
@@ -346,28 +338,35 @@ tr.winner td { background: rgba(63, 185, 80, 0.07); }
   display: flex;
   gap: 0.65rem;
   align-items: center;
-  width: 100%;
   text-align: left;
   background: transparent;
   border: none;
-  padding: 0.6rem 0;
-  border-radius: 0;
+  padding: 0.6rem 0.5rem;
+  margin-inline: -0.5rem;
+  width: calc(100% + 1rem);
+  border-radius: var(--r-sm);
+  font-size: 0.9rem;
 }
+
+/* A whole row, so its hover is the lightest fill: the house hover is tuned for
+   ink on a small pill, and under it the amber score pill fell below 4.5:1. */
+.drill-head:hover:not(:disabled) { background: var(--fill); }
 
 .drill-q { flex: 1; }
 
 .pill {
   flex: none;
+  font-family: var(--f-mono);
   font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
-  padding: 0.1rem 0.45rem;
+  padding: 0.1rem 0.5rem;
   border-radius: 999px;
   border: 1px solid currentColor;
 }
 
 .pill.ok { color: var(--ok); }
 .pill.warn { color: var(--warn); }
-.drill-body { padding: 0 0 1rem 0.4rem; border-left: 1px solid var(--line); margin-left: 0.4rem; }
+.drill-body { padding: 0 0 1rem 0.6rem; border-left: 1px solid var(--line); margin-left: 0.4rem; }
 .miss { margin-bottom: 0.9rem; }
 .miss-config { font-size: 0.82rem; color: var(--warn); }
 
@@ -379,10 +378,10 @@ tr.winner td { background: rgba(63, 185, 80, 0.07); }
   max-width: 46rem;
 }
 
-.miss-why strong { color: var(--accent); font-weight: 600; }
+.miss-why strong { color: var(--accent-ink); font-weight: 600; }
 .miss-retrieved { list-style: none; padding: 0; margin: 0.3rem 0 0; font-size: 0.83rem; }
-.miss-retrieved li { padding: 0.2rem 0; color: var(--dim); }
-.rank { display: inline-block; min-width: 1.2rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.miss-retrieved li { padding: 0.2rem 0; color: var(--ink-2); }
+.rank { display: inline-block; min-width: 1.2rem; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .rank-list { list-style: none; padding: 0; margin: 0; font-size: 0.83rem; }
 
 .rank-list li {
@@ -394,14 +393,24 @@ tr.winner td { background: rgba(63, 185, 80, 0.07); }
 
 /* --- feedback --- */
 
-.progress { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 0.7rem 0; }
+.progress { height: 6px; background: var(--fill-2); border-radius: 3px; overflow: hidden; margin: 0.7rem 0; }
 .progress > div { height: 100%; background: var(--accent); transition: width 0.25s ease; }
 
 .error { color: var(--danger); font-size: 0.88rem; }
-.error.banner { border: 1px solid rgba(248, 81, 73, 0.32); background: rgba(248, 81, 73, 0.08); border-radius: 7px; padding: 0.6rem 0.75rem; }
-.error-note { color: var(--dim); }
+.error.banner {
+  border: 1px solid color-mix(in srgb, var(--bad) 32%, var(--surface));
+  background: var(--bad-soft);
+  border-radius: var(--r-sm);
+  padding: 0.6rem 0.8rem;
+}
+.error-note { color: var(--ink-2); }
 .warn { color: var(--warn); font-size: 0.88rem; }
-.warn.banner { border: 1px solid rgba(210, 153, 34, 0.32); background: rgba(210, 153, 34, 0.08); border-radius: 7px; padding: 0.6rem 0.75rem; }
+.warn.banner {
+  border: 1px solid color-mix(in srgb, var(--warn) 32%, var(--surface));
+  background: var(--warn-soft);
+  border-radius: var(--r-sm);
+  padding: 0.6rem 0.8rem;
+}
 
 .twin {
   display: block;
@@ -415,7 +424,6 @@ tr.winner td { background: rgba(63, 185, 80, 0.07); }
 
 .doc-summary { margin: 0; font-size: 0.88rem; color: var(--dim); }
 .permalink { font-size: 0.88rem; word-break: break-all; }
-a { color: var(--accent); }
 
 .cache-controls {
   display: flex;
@@ -430,13 +438,14 @@ a { color: var(--accent); }
   margin-top: 2rem;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
-  color: var(--dim);
+  color: var(--ink-2);
   font-size: 0.82rem;
   max-width: 46rem;
 }
 
 @media (max-width: 640px) {
   .app { padding: 1rem 0.75rem 4rem; }
+  .panel { padding: 1.05rem 1rem; }
   .matrix-row { grid-template-columns: 1fr; gap: 0.3rem; }
   .estimate { gap: 1rem; }
   .estimate dd { font-size: 1.1rem; }

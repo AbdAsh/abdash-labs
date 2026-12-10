@@ -1,27 +1,24 @@
-/* On the house theme from @labs/ui. `--accent` and `--warn` are inherited.
+/* On the house theme from @labs/ui: the page, the ink, the lines and
+   PlaneMode's green all come from there (data-app="planemode" on <html> picks
+   the accent), in both themes.
    Worth stating plainly, because it is the one thing about this app that could
    look like a contradiction: @labs/ui costs PlaneMode nothing at runtime. The
-   theme is a stylesheet, the shell is React and a canvas, and neither reaches
-   for the network or for @labs/platform. Turn the network off after the model
-   has downloaded and every pixel here still renders. */
+   theme is a stylesheet, its fonts are files in this build, the shell is React,
+   and none of it reaches for the network or for @labs/platform. Turn the
+   network off after the model has downloaded and every pixel here still
+   renders, in the right typeface. */
 :root {
-  --accent-r: 95;
-  --accent-g: 208;
-  --accent-b: 138;
-
-  --panel: rgba(13, 27, 42, 0.28);
-  --sunk: rgba(0, 0, 0, 0.22);
-  --line: rgba(255, 255, 255, 0.08);
-  --ink: var(--white);
-  --muted: var(--silver);
+  --panel: var(--surface);
+  --sunk: var(--bg-2);
+  --muted: var(--ink-2);
   --danger: var(--bad);
 }
 
 body {
   margin: 0;
-  background: var(--darker);
+  background: var(--bg);
   color: var(--ink);
-  font: 16px/1.55 var(--font-body);
+  font: 16px/1.55 var(--f-sans);
 }
 
 main {
@@ -31,18 +28,17 @@ main {
 }
 
 h1 {
-  font-size: 1.4rem;
-  letter-spacing: -0.01em;
+  font-size: 2rem;
   margin: 0;
 }
 
 h2 {
-  font-size: 1.05rem;
-  margin: 1.75rem 0 0.5rem;
+  font-size: 1.3rem;
+  margin: 2rem 0 0.5rem;
 }
 
 code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--f-mono);
   font-size: 0.82em;
   color: var(--muted);
 }
@@ -53,32 +49,34 @@ button {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  font: 500 var(--step--1)/1.2 var(--font-body);
-  color: var(--white);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: var(--radius-control);
-  padding: 0.55rem 0.9rem;
+  min-block-size: 40px;
+  font: 500 var(--step--1)/1.3 var(--f-sans);
+  color: var(--ink);
+  background: var(--fill-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  padding: 8px 18px;
   cursor: pointer;
   transition:
-    background var(--duration-fast) var(--ease-smooth),
-    border-color var(--duration-fast) var(--ease-smooth),
-    color var(--duration-fast) var(--ease-smooth),
-    transform var(--duration-fast) var(--ease-out-quart);
+    background-color var(--t-fast) var(--e-micro),
+    border-color var(--t-fast) var(--e-micro),
+    color var(--t-fast) var(--e-micro),
+    translate var(--t-instant) var(--e-micro);
 }
 
 button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: var(--accent-border);
-  color: #fff;
-  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--ink) 15%, var(--bg));
 }
 
-button:active:not(:disabled) { transform: translateY(0); }
+button:active:not(:disabled) { translate: 0 1px; }
 
 button:disabled {
-  opacity: 0.45;
+  opacity: 0.55;
   cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  button { min-block-size: 44px; }
 }
 
 /* First run ---------------------------------------------------------- */
@@ -94,36 +92,33 @@ button:disabled {
 }
 
 .firstrun__hardware {
-  background: linear-gradient(var(--accent-wash), transparent 70%), var(--panel);
-  border: 1px solid var(--accent-border);
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-control);
+  background: var(--accent-soft);
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--r-md);
+  color: var(--ink);
   font-size: 0.92rem;
 }
 
 /* The one action this screen exists for. */
 .firstrun__go {
   width: 100%;
+  min-block-size: 52px;
   margin-top: 1.25rem;
-  padding: 0.85rem;
-  font-weight: 600;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
+  font-size: 1rem;
+  color: var(--on-accent);
+  background: var(--accent);
 }
 
 .firstrun__go:hover:not(:disabled) {
-  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.24);
-  border-color: var(--accent-muted);
-  color: var(--accent);
-  box-shadow: 0 0 20px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.12);
+  background: color-mix(in srgb, var(--accent) 84%, var(--ink));
 }
 
 .firstrun__resume {
-  background: linear-gradient(rgba(210, 153, 34, 0.08), transparent 70%), var(--panel);
-  border: 1px solid rgba(210, 153, 34, 0.32);
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-control);
+  background: var(--warn-soft);
+  border: 1px solid color-mix(in srgb, var(--warn) 32%, var(--surface));
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--r-md);
+  color: var(--ink);
   font-size: 0.95rem;
 }
 
@@ -136,9 +131,10 @@ button:disabled {
 
 .firstrun__blocked {
   color: var(--danger);
-  border: 1px solid var(--danger);
-  border-radius: 0.5rem;
-  padding: 0.75rem 1rem;
+  background: var(--bad-soft);
+  border: 1px solid color-mix(in srgb, var(--bad) 32%, var(--surface));
+  border-radius: var(--r-md);
+  padding: 0.85rem 1.1rem;
   font-size: 0.92rem;
 }
 
@@ -171,22 +167,39 @@ button:disabled {
   gap: 0.15rem 0.7rem;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 0.6rem;
-  padding: 0.85rem 1rem;
+  border-radius: var(--r-md);
+  padding: 0.95rem 1.1rem;
   margin-top: 0.6rem;
   cursor: pointer;
+  transition: border-color var(--t-fast) var(--e-micro), box-shadow var(--t-fast) var(--e-micro);
 }
 
+.picker__option:hover {
+  border-color: var(--line-2);
+}
+
+/* A second line of the same colour, so "chosen" is a thicker edge and not only
+   a different hue. */
 .picker__option.is-selected {
   border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
+/* The radio has the first column to itself and everything else stacks in the
+   second, however many rows the option grows to — the space warning and the
+   "already downloaded" flag each add one conditionally. (`grid-row: 1 / -1` was
+   meant to do this and cannot: it only spans rows that are declared, and none
+   are, so the size and the model id fell into the radio's column.) */
 .picker__option input {
-  /* Spans however many rows the option grew to — the space warning and the
-     "already downloaded" flag both add one conditionally. */
-  grid-row: 1 / -1;
+  grid-column: 1;
+  grid-row: 1;
   align-self: start;
   margin-top: 0.35rem;
+  accent-color: var(--accent);
+}
+
+.picker__option > :not(input) {
+  grid-column: 2;
 }
 
 .picker__label {
@@ -194,15 +207,15 @@ button:disabled {
 }
 
 .picker__flag {
+  display: inline-block;
   margin-left: 0.5rem;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--accent);
-}
-
-.picker__flag--cached {
-  color: var(--accent);
+  padding: 2px 9px;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--accent-ink);
 }
 
 .picker__size {
@@ -228,10 +241,10 @@ button:disabled {
 /* Download ----------------------------------------------------------- */
 
 .download__cached {
-  background: linear-gradient(var(--accent-wash), transparent 70%), var(--panel);
-  border: 1px solid var(--accent-border);
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-control);
+  background: var(--accent-soft);
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--r-md);
+  color: var(--ink);
   font-size: 0.92rem;
 }
 
@@ -248,15 +261,16 @@ button:disabled {
 }
 
 .download__stage {
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-2);
   border-radius: 999px;
-  padding: 0.15rem 0.65rem;
-  color: var(--muted);
+  padding: 0.15rem 0.7rem;
+  color: var(--ink-3);
 }
 
 .download__stage.is-done {
-  color: var(--accent);
-  border-color: var(--accent);
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
 }
 
 .download__stage.is-now {
@@ -270,8 +284,7 @@ button:disabled {
 
 .download__bar {
   height: 0.6rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
+  background: var(--fill-2);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -318,9 +331,11 @@ button:disabled {
   color: var(--muted);
 }
 
+/* The bubbles of the agent on abdash.net: the visitor's in the accent's tint,
+   the model's in the quiet fill, each with one corner squared toward its side. */
 .turn {
-  padding: 0.7rem 0.95rem;
-  border-radius: 0.7rem;
+  padding: 0.7rem 1rem;
+  border-radius: var(--r-md);
   max-width: 88%;
 }
 
@@ -331,13 +346,14 @@ button:disabled {
 
 .turn--user {
   align-self: flex-end;
-  background: rgba(255, 255, 255, 0.08);
+  border-end-end-radius: var(--r-xs);
+  background: var(--accent-soft);
 }
 
 .turn--assistant {
   align-self: flex-start;
-  background: var(--panel);
-  border: 1px solid var(--line);
+  border-end-start-radius: var(--r-xs);
+  background: var(--fill);
 }
 
 .app__composer {
@@ -351,10 +367,10 @@ button:disabled {
   resize: vertical;
   font: inherit;
   color: var(--ink);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  padding: 0.6rem 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-md);
+  padding: 0.65rem 0.9rem;
 }
 
 .app__error {
@@ -362,10 +378,13 @@ button:disabled {
 }
 
 .app__retry {
+  min-block-size: 30px;
   margin-left: 0.6rem;
-  padding: 0.2rem 0.6rem;
+  padding: 3px 12px;
   font-size: 0.85rem;
-  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--bad-soft);
+  border-color: color-mix(in srgb, var(--bad) 32%, var(--surface));
 }
 
 /* Blocked and failed ------------------------------------------------- */
@@ -382,9 +401,9 @@ button:disabled {
 .app__notice {
   color: var(--warn);
   font-size: 0.88rem;
-  background: var(--panel);
-  border-radius: 0.4rem;
-  padding: 0.5rem 0.75rem;
+  background: var(--warn-soft);
+  border-radius: var(--r-sm);
+  padding: 0.55rem 0.85rem;
 }
 
 /* Offline badge ------------------------------------------------------ */
@@ -394,9 +413,10 @@ button:disabled {
   align-items: center;
   gap: 0.45rem;
   font-size: 0.82rem;
-  border: 1px solid var(--line);
+  font-weight: 500;
+  border: 1px solid var(--line-2);
   border-radius: 999px;
-  padding: 0.25rem 0.7rem;
+  padding: 0.25rem 0.75rem;
   white-space: nowrap;
 }
 
@@ -413,12 +433,14 @@ button:disabled {
 
 .badge--offline {
   color: var(--warn);
-  border-color: var(--warn);
+  background: var(--warn-soft);
+  border-color: color-mix(in srgb, var(--warn) 32%, var(--surface));
 }
 
 .badge--verified {
-  color: var(--accent);
-  border-color: var(--accent);
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
 }
 
 /* Storage ------------------------------------------------------------ */
@@ -454,8 +476,13 @@ button:disabled {
 }
 
 .storage__danger {
-  border-color: var(--danger);
   color: var(--danger);
+  background: var(--bad-soft);
+  border-color: color-mix(in srgb, var(--bad) 32%, var(--surface));
+}
+
+.storage__danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bad) 14%, var(--surface));
 }
 
 /* Unsupported -------------------------------------------------------- */
@@ -465,15 +492,16 @@ button:disabled {
 }
 
 .unsupported__reason {
-  background: linear-gradient(rgba(210, 153, 34, 0.08), transparent 70%), var(--panel);
-  border: 1px solid rgba(210, 153, 34, 0.32);
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-control);
+  background: var(--warn-soft);
+  border: 1px solid color-mix(in srgb, var(--warn) 32%, var(--surface));
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--r-md);
+  color: var(--ink);
 }
 
 .unsupported__demo {
   width: 100%;
-  border-radius: 0.6rem;
+  border-radius: var(--r-md);
   border: 1px solid var(--line);
 }
 

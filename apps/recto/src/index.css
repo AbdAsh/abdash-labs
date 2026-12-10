@@ -11,46 +11,36 @@
 
 /* Recto on the house theme.
  *
- * The book survives; the paper does not. Every structural idea in this file —
- * the two-page spread, the real gutter, the doubled page edges, the ban on
- * rounded corners *inside* the spread — is untouched, because that is the app's
- * actual argument and it reads just as well in dark. What changes is the
- * surface it is printed on: abdash.net's near-black and glass, so arriving here
- * from the portfolio's AI tab is continuous rather than a jarring flash of white.
+ * The book survives, and it has its paper back. Every structural idea in this
+ * file — the two-page spread, the real gutter, the doubled page edges — is
+ * untouched, because that is the app's actual argument. What it is printed on
+ * is abdash.net's surface: a white sheet on a faintly cool page, navy ink, IBM
+ * Plex, with the serif where a book would set its text. In the dark theme the
+ * same sheet is the theme's dark surface; nothing in this file knows which.
  *
- * There is no light mode any more. The portfolio has one theme and this now
- * matches it; a light/dark split would mean the two sites disagree half the time.
+ * What did change shape: the controls. They were square on purpose ("this is
+ * print, not cards"), but a button is not print, and the house buttons are
+ * pills. The pages, the rules and the reading column keep their right angles.
  *
- * The type steps below are gone rather than redefined — theme.css already sets
- * the identical scale, and two copies of the same numbers is one place for them
- * to drift apart.
+ * The type steps are not redefined here — theme.css already sets the scale, and
+ * two copies of the same numbers is one place for them to drift apart.
  */
 :root {
-  /* Violet, matching ACCENTS.recto — the same purple the portfolio gives its AI
-     tab, so the hop from there into here does not change colour at all. Set as
-     a literal for first paint; AppShell re-applies it an effect later. */
-  --accent-r: 139;
-  --accent-g: 92;
-  --accent-b: 246;
-
-  /* The page. Lifted just off the page background so the spread reads as a
-     sheet resting on the surface rather than a hole cut into it. */
-  --paper: rgba(13, 27, 42, 0.28);
-  --paper-sunk: rgba(0, 0, 0, 0.18);
-  --ink: var(--white);
-  --ink-soft: var(--silver);
-  --ink-faint: rgba(160, 164, 168, 0.62);
-  --rule: rgba(255, 255, 255, 0.1);
-  --rule-strong: rgba(255, 255, 255, 0.16);
-  --accent-wash: var(--accent-glow);
+  /* The page, and the facing page set a little back from it. */
+  --paper: var(--surface);
+  --paper-sunk: var(--bg-2);
+  --ink-soft: var(--ink-2);
+  --ink-faint: var(--ink-3);
+  --rule: var(--line);
+  --rule-strong: var(--line-2);
+  --accent-wash: var(--accent-soft);
   --danger: var(--bad);
 
-  /* One family, as on the portfolio. Hierarchy comes from weight and size, not
-     from a second typeface. Noto Naskh Arabic stays in the stack because Recto
-     renders Arabic documents and Inter has no glyphs for them — the browser
-     falls through per-character, so one stack serves both scripts. */
-  --sans: 'Inter', 'Noto Naskh Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --serif: var(--sans);
+  /* The house faces. Recto renders Arabic documents; both stacks carry IBM
+     Plex Sans Arabic, and the browser falls through per character, so one
+     stack serves both scripts. */
+  --sans: var(--f-sans);
+  --serif: var(--f-serif);
 
   --space: 1rem;
   --measure: 34rem;
@@ -63,7 +53,7 @@ body {
 }
 
 body {
-  background: var(--darker);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
   font-size: var(--step-0);
@@ -100,30 +90,28 @@ input,
 select {
   font: inherit;
   color: inherit;
-  background: var(--paper-sunk);
-  border: 1px solid var(--rule);
-  border-radius: 0; /* no rounded boxes inside the spread — this is print, not cards */
-  padding-block: 0.4rem;
-  padding-inline: 0.55rem;
-  transition: border-color var(--duration-fast) var(--ease-smooth),
-              background var(--duration-fast) var(--ease-smooth);
+  background: var(--bg);
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-sm);
+  padding-block: 0.45rem;
+  padding-inline: 0.7rem;
+  transition: border-color var(--t-fast) var(--e-micro);
+}
+
+input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
 }
 
 input:hover,
 select:hover {
-  border-color: var(--rule-strong);
-}
-
-input:focus,
-select:focus {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: var(--accent-border);
+  border-color: var(--ink-3);
 }
 
 input:focus-visible,
 select:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -138,31 +126,26 @@ button:focus-visible {
 
 /* ─── The spread ───────────────────────────────────────────────────────── */
 
-/* The glass goes on the OUTSIDE, and only there. The spread as a whole is a
-   sheet resting on the portfolio's surface, so it gets the house panel
-   treatment; everything within it keeps its square corners and hard rules,
-   because inside the covers this is still print. `overflow: hidden` is what
-   lets the two meet — the inner right angles are clipped by the outer radius
-   instead of poking through it. */
+/* The spread as a whole is a sheet resting on the page, so it gets the house
+   panel treatment: a hairline, a soft corner and the one low shadow. The pages
+   within it keep their right angles and hard rules, because inside the covers
+   this is still print. `overflow: hidden` is what lets the two meet — the inner
+   right angles are clipped by the outer radius instead of poking through it. */
 .spread {
   display: grid;
   grid-template-columns: minmax(0, 21rem) 1px minmax(0, 1fr);
   align-items: stretch;
   /* Inset from the viewport so the sheet reads as resting on the surface. Flush
-     to the edges the radius is clipped away and the glass stops looking like a
-     panel at all — it just looks like the page is dark. */
+     to the edges the radius is clipped away and it stops looking like a sheet
+     at all. */
   margin: var(--space-sm);
   min-block-size: calc(100dvh - 2.5rem - (var(--space-sm) * 2) - var(--labs-banner-h));
   overflow: hidden;
   background: var(--paper);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-panel);
-  box-shadow:
-    0 0 40px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.04),
-    inset 0 0 60px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.02);
-  animation: labs-rise var(--duration-slow) var(--ease-out-quart) both;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh);
+  animation: labs-rise var(--t-enter) var(--e-out) both;
 }
 
 /* The gutter: a real one, not a margin. */
@@ -205,9 +188,8 @@ button:focus-visible {
 
 .wordmark {
   font-family: var(--serif);
-  font-size: var(--step-2);
-  font-weight: 400;
-  letter-spacing: 0.01em;
+  font-size: var(--step-3);
+  font-weight: 500;
 }
 
 .tagline {
@@ -230,11 +212,12 @@ button:focus-visible {
   border-block-end: 1px solid var(--rule-strong);
 }
 
+/* A label over a list, not a heading in the book: the sans, not the serif. */
 .panel__head h2 {
-  font-size: var(--step--2);
+  font-family: var(--sans);
+  font-size: var(--step--1);
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--ink-soft);
 }
 
@@ -328,40 +311,53 @@ button:focus-visible {
   inline-size: 100%;
 }
 
-/* Recto's buttons speak the house colour language and keep the house's square
-   corners. Inside the spread this is still print, so nothing here is a pill —
-   the palette is shared, the shape is not. */
+/* The house button system — same declarations as .labs-btn in @labs/ui. */
 .action {
   align-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 34px;
   font-size: var(--step--1);
-  padding-block: 0.35rem;
-  padding-inline: 0.7rem;
+  font-weight: 500;
+  padding-block: 5px;
+  padding-inline: 14px;
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--rule);
-  transition: background var(--duration-fast) var(--ease-smooth),
-              border-color var(--duration-fast) var(--ease-smooth),
-              color var(--duration-fast) var(--ease-smooth);
+  background: var(--fill-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  transition: background-color var(--t-fast) var(--e-micro),
+              border-color var(--t-fast) var(--e-micro),
+              color var(--t-fast) var(--e-micro);
 }
 
 .action:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: var(--accent-border);
-  color: #fff;
+  background: color-mix(in srgb, var(--ink) 15%, var(--bg));
 }
 
 .action:disabled {
   color: var(--ink-faint);
-  border-style: dashed;
+  background: transparent;
+  border: 1px dashed var(--rule-strong);
   cursor: not-allowed;
 }
 
-.action--quiet {
+.action--quiet,
+.action--quiet:hover:not(:disabled) {
+  min-block-size: 0;
   border: 0;
+  border-radius: var(--r-xs);
+  background: none;
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
   padding-inline: 0;
   color: var(--ink-soft);
+}
+
+.action--quiet:hover:not(:disabled) {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
 }
 
 .empty {
@@ -372,9 +368,11 @@ button:focus-visible {
 
 .dropzone {
   display: block;
-  border: 1px dashed var(--rule-strong);
-  padding-block: 0.85rem;
-  padding-inline: 0.6rem;
+  border: 1px dashed var(--line-3);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  padding-block: 1rem;
+  padding-inline: 0.75rem;
   font-size: var(--step--1);
   color: var(--ink-soft);
   text-align: center;
@@ -382,7 +380,7 @@ button:focus-visible {
 }
 
 .dropzone:hover {
-  border-color: var(--ink-soft);
+  border-color: var(--ink);
 }
 
 .dropzone input {
@@ -410,10 +408,11 @@ button:focus-visible {
   gap: 0.5rem;
   font-size: var(--step--1);
   color: var(--danger);
-  border: 1px solid rgba(248, 81, 73, 0.32);
-  background: rgba(248, 81, 73, 0.07);
-  padding-block: 0.4rem;
-  padding-inline: 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--bad) 32%, var(--surface));
+  border-radius: var(--r-sm);
+  background: var(--bad-soft);
+  padding-block: 0.45rem;
+  padding-inline: 0.7rem;
   text-wrap: pretty;
 }
 
@@ -462,7 +461,7 @@ button:focus-visible {
 .recto__title h2 {
   font-family: var(--serif);
   font-size: var(--step-2);
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .recto__meta {
@@ -517,17 +516,21 @@ button:focus-visible {
   gap: 0.5rem;
 }
 
+/* Prepared questions, as the chips they are on abdash.net. */
 .starter {
+  min-block-size: 36px;
   font-size: var(--step--1);
-  border-block-end: 1px solid var(--rule-strong);
-  padding-block-end: 0.15rem;
+  padding-block: 6px;
+  padding-inline: 14px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
   text-align: start;
-  color: var(--ink-soft);
+  color: var(--ink);
+  transition: background-color var(--t-fast) var(--e-micro);
 }
 
 .starter:hover:not(:disabled) {
-  color: var(--ink);
-  border-color: var(--ink);
+  background: var(--fill-2);
 }
 
 /* ─── A turn ───────────────────────────────────────────────────────────── */
@@ -543,7 +546,6 @@ button:focus-visible {
 .question {
   font-size: var(--step--1);
   font-weight: 600;
-  letter-spacing: 0.01em;
   color: var(--ink-soft);
   padding-inline-start: 0.85rem;
   border-inline-start: 1px solid var(--rule-strong);
@@ -588,7 +590,7 @@ button:focus-visible {
   font-size: 0.72em;
   font-weight: 600;
   vertical-align: super;
-  color: var(--accent);
+  color: var(--accent-ink);
   padding-inline: 0.05em;
 }
 
@@ -607,9 +609,8 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: var(--step--2);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font-size: var(--step--1);
+  font-weight: 500;
   color: var(--ink-soft);
 }
 
@@ -669,7 +670,7 @@ button:focus-visible {
   inset-block-start: 0;
   font-size: var(--step--2);
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .citations__list li[data-highlight] {
@@ -680,7 +681,6 @@ button:focus-visible {
   display: flex;
   gap: 0.4rem;
   font-size: var(--step--2);
-  letter-spacing: 0.04em;
   color: var(--ink-faint);
 }
 
@@ -704,7 +704,7 @@ button:focus-visible {
   position: sticky;
   inset-block-end: 0;
   background: var(--paper);
-  border-block-start: 1px solid var(--rule-strong);
+  border-block-start: 1px solid var(--rule);
 }
 
 /* Sits under the text block it belongs to, at the same measure and centring. */
@@ -718,34 +718,35 @@ button:focus-visible {
   inline-size: 100%;
 }
 
+/* One field and one button, shaped like the question box on abdash.net. */
 .composer input {
   flex: 1 1 auto;
   min-inline-size: 0;
   max-inline-size: var(--measure);
+  min-block-size: 44px;
+  padding-inline: 1.1rem;
+  border-radius: var(--r-pill);
 }
 
 .composer button[type='submit'] {
   flex: none;
-  font-weight: 600;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-  padding-block: 0.4rem;
-  padding-inline: 1rem;
-  font-size: var(--step--1);
-  transition: background var(--duration-fast) var(--ease-smooth),
-              border-color var(--duration-fast) var(--ease-smooth);
+  min-block-size: 44px;
+  font-weight: 500;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  padding-inline: 1.5rem;
+  font-size: var(--step-0);
+  transition: background-color var(--t-fast) var(--e-micro);
 }
 
 .composer button[type='submit']:hover:not(:disabled) {
-  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.24);
-  border-color: var(--accent-muted);
+  background: color-mix(in srgb, var(--accent) 84%, var(--ink));
 }
 
 .composer button[type='submit']:disabled {
-  background: rgba(255, 255, 255, 0.03);
-  border-color: var(--rule);
-  color: var(--ink-faint);
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -789,10 +790,19 @@ button:focus-visible {
   }
 }
 
+/* Narrower than that there is no room beside the byline, so the line ends
+   above it instead. */
+@media (max-width: 45.99rem) {
+  .colophon {
+    padding-block-end: 2.5rem;
+  }
+}
+
 .link {
-  color: var(--accent);
+  color: var(--accent-ink);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
 }
 
 /* ─── The saved example ────────────────────────────────────────────────── */
@@ -801,12 +811,8 @@ button:focus-visible {
    the colophon leave, so the document itself never scrolls: the transcript has
    its own overflow, and the label at the top cannot be scrolled away from
    because there is nowhere to scroll to. Subtracting fixed heights instead was
-   wrong the moment either one wrapped to a second line.
-
-   `--band` is still needed at narrow widths, where the drawer is fixed to the
-   viewport and has to be told where the band ends. ExampleApp measures it. */
+   wrong the moment either one wrapped to a second line. */
 .exhibit-frame {
-  --band: 2.5rem;
   display: flex;
   flex-direction: column;
   block-size: calc(100dvh - var(--labs-banner-h));
@@ -851,7 +857,7 @@ button:focus-visible {
   padding-block: 0.5rem;
   padding-inline: clamp(1rem, 4vw, 2.5rem);
   background: var(--accent-wash);
-  border-block-end: 1px solid var(--accent);
+  border-block-end: 1px solid var(--accent-line);
   font-size: var(--step--1);
   color: var(--ink-soft);
 }
@@ -865,20 +871,24 @@ button:focus-visible {
   color: var(--ink);
 }
 
+/* The way out of the recording. Quiet: the filled button on this screen is
+   the one under the transcript, where the reader has just seen what it does. */
 .exhibit__leave {
   flex: none;
+  min-block-size: 34px;
   font-size: var(--step--1);
-  font-weight: 600;
-  padding-block: 0.25rem;
-  padding-inline: 0.7rem;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
+  font-weight: 500;
+  padding-block: 5px;
+  padding-inline: 16px;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: var(--r-pill);
+  box-shadow: 0 0 0 1px var(--line-2);
+  transition: background-color var(--t-fast) var(--e-micro);
 }
 
 .exhibit__leave:hover {
-  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.24);
-  border-color: var(--accent-muted);
+  background: var(--fill);
 }
 
 /* Where the dropzone would be: what these documents are, and how to get them. */
@@ -887,8 +897,10 @@ button:focus-visible {
   flex-direction: column;
   gap: 0.5rem;
   border: 1px dashed var(--rule-strong);
-  padding-block: 0.75rem;
-  padding-inline: 0.6rem;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  padding-block: 0.85rem;
+  padding-inline: 0.8rem;
   font-size: var(--step--2);
   color: var(--ink-soft);
   text-wrap: pretty;
@@ -921,20 +933,20 @@ button:focus-visible {
 
 .exhibit-dock__cta {
   flex: none;
+  min-block-size: 40px;
   font-size: var(--step--1);
-  font-weight: 600;
-  padding-block: 0.4rem;
-  padding-inline: 1rem;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-  transition: background var(--duration-fast) var(--ease-smooth),
-              border-color var(--duration-fast) var(--ease-smooth);
+  font-weight: 500;
+  padding-block: 8px;
+  padding-inline: 20px;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  transition: background-color var(--t-fast) var(--e-micro);
 }
 
 .exhibit-dock__cta:hover {
-  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.24);
-  border-color: var(--accent-muted);
+  background: color-mix(in srgb, var(--accent) 84%, var(--ink));
 }
 
 .colophon code {
@@ -956,7 +968,15 @@ button:focus-visible {
 /* ─── Narrow: the book closes to a single page ─────────────────────────── */
 
 @media (max-width: 60rem) {
+  /* The sheet is what the drawer, its toggle and its scrim are placed in, and
+     that is now said out loud. They used to be `position: fixed`, meant for the
+     viewport, but the sheet's entrance animation leaves a transform behind and
+     a transformed box captures its fixed descendants: they were being laid out
+     inside the sheet all along, by accident. The saved example then moved them
+     down by the height of the band above the sheet, as if they were on the
+     viewport, which put the toggle across the notebook's title on every phone. */
   .spread {
+    position: relative;
     grid-template-columns: minmax(0, 1fr);
     /* Sign of the off-screen offset, flipped for RTL. This is the one place
        direction cannot be inferred from a logical property, because `translate`
@@ -979,9 +999,11 @@ button:focus-visible {
   }
 
   .spread__verso {
-    position: fixed;
+    position: absolute;
     z-index: 2;
     inset-block: 0;
+    /* Clear of the toggle, which sits over the drawer's first lines. */
+    padding-block-start: 2.5rem;
     inset-inline-start: 0;
     inline-size: min(90vw, 21rem);
     max-block-size: calc(100dvh - var(--labs-banner-h));
@@ -997,15 +1019,14 @@ button:focus-visible {
 
   .spread__drawer-toggle {
     display: block;
-    position: fixed;
+    position: absolute;
     z-index: 3;
     inset-block-start: 0;
     inset-inline-start: 0;
     padding-block: 0.5rem;
     padding-inline: clamp(1rem, 4vw, 2.5rem);
-    font-size: var(--step--2);
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
+    font-size: var(--step--1);
+    font-weight: 500;
     color: var(--ink-soft);
     background: var(--paper);
     border-block-end: 1px solid var(--rule);
@@ -1015,23 +1036,15 @@ button:focus-visible {
 
   .spread[data-drawer='open'] .spread__scrim {
     display: block;
-    position: fixed;
+    position: absolute;
     z-index: 1;
     inset: 0;
     inline-size: 100%;
-    background: rgb(0 0 0 / 0.35);
+    background: color-mix(in srgb, var(--ink) 35%, transparent);
   }
 
   .recto__head {
     padding-block-start: 1rem;
-  }
-
-  /* The band sits above the spread in the flow, but the drawer and its toggle
-     are fixed to the viewport — so both are pushed clear of it rather than
-     sliding underneath the label. */
-  .exhibit-frame .spread__drawer-toggle,
-  .exhibit-frame .spread__verso {
-    inset-block-start: var(--band);
   }
 }
 

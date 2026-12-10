@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTheme, vegaTheme } from '@labs/ui'
 import { toChartSpec } from '../lib/chart'
 import type { QueryResult } from '../lib/types'
 
@@ -9,6 +10,10 @@ import type { QueryResult } from '../lib/types'
  * so it is imported dynamically the first time a chart actually appears. A spec
  * that fails to render is dropped silently — the answer's table is already there
  * and is the thing that carries the information.
+ *
+ * The model writes the chart, not its colours: those come from the design
+ * tokens through `vegaTheme`, read when the chart is drawn. It is a canvas, so
+ * it is drawn again when the theme changes.
  */
 /**
  * Fetches the renderer before anything needs it.
@@ -35,6 +40,7 @@ export function Chart({
 }) {
   const host = useRef<HTMLDivElement>(null)
   const [failed, setFailed] = useState(false)
+  const theme = useTheme()
   const prepared = toChartSpec(spec, result)
 
   useEffect(() => {
@@ -45,10 +51,13 @@ export function Chart({
     void (async () => {
       try {
         const { default: embed } = await import('vega-embed')
+        // Canvas text is drawn once, in whatever font is ready at that moment.
+        await document.fonts?.ready
         if (cancelled || !host.current) return
         const rendered = await embed(host.current, prepared as never, {
           actions: false,
           renderer: 'canvas',
+          config: vegaTheme(),
         })
         if (cancelled) rendered.view.finalize()
         else view = rendered.view
@@ -62,9 +71,9 @@ export function Chart({
       view?.finalize()
     }
     // The spec is derived from a single immutable answer, so identity is stable
-    // for the life of this component.
+    // for the life of this component. The theme is here because the colours are.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result])
+  }, [result, theme])
 
   if (!prepared || failed) return null
 
