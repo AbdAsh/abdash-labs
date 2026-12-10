@@ -345,6 +345,20 @@ export function GraphView({
     engine.current?.zoomToFit?.(stillLayout ? 0 : 400, 48)
   }, [stillLayout])
 
+  // With reduced motion the layout is finished before the canvas has been
+  // measured, so the fit on engine stop is made for the placeholder size and
+  // nothing ever stops again to correct it: on a phone the graph sat half off
+  // the screen, and opening the side panel left it centred on the old width.
+  // Fit again once a new size has settled. The wait is deliberate: the graph
+  // library takes a new size a moment after React hands it over, and a fit made
+  // before that is a fit for the old one. It also turns a dragged window edge
+  // into one fit instead of dozens.
+  useEffect(() => {
+    if (!stillLayout) return
+    const timer = window.setTimeout(fitToView, 150)
+    return () => window.clearTimeout(timer)
+  }, [stillLayout, size, fitToView])
+
   const empty = data.nodes.length === 0
   const filtered = empty && graph.nodes.length > 0
 
