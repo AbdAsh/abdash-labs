@@ -204,11 +204,17 @@ describe('graphread RLS', () => {
     expect(chunks).toBe(80)
   })
 
-  it('stops charging chunks once the anonymous ceiling is reached', async () => {
+  it('charges one chunk per call, so the ceiling cannot be jumped in a single request', async () => {
     const { db } = await anonUser()
-    const { data: over } = await db
+    // This used to ask for 81 chunks at once, to see the 80-chunk ceiling refuse
+    // without spending any of it. How much to take is no longer the caller's to
+    // say (migration 0010): the same call is now an error, raised before a
+    // counter is read. The ceiling itself is the generic one that
+    // `platform.test.ts` walks into with a limit of one.
+    const { data, error } = await db
       .schema('platform')
       .rpc('consume_quota', { p_app: 'graphread', p_key: 'chunks', p_amount: 81 })
-    expect(over).toBe(false)
+    expect(error?.code).toBe('22023')
+    expect(data).toBeNull()
   })
 })

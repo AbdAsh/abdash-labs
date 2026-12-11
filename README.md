@@ -72,13 +72,16 @@ seven. That constraint forced the isolation to be structural rather than convent
 - **RLS on every table**, `owner_id = auth.uid()`, all four verbs, `with check` on insert.
 - **Edge Functions build their Supabase client from the caller's JWT**, never the service
   role. Isolation is enforced by Postgres, not by remembering to add a `where` clause.
-  The service role appears in exactly two places, both of which have no caller to act as.
+  The service role appears in exactly three places: two that have no caller to act as, and
+  the quota refund, which must not be something a caller can do for themselves.
 - **One anonymous session works across all seven apps**, because they share an origin.
   Single sign-on with no code.
 
 `consume_quota` is `SECURITY DEFINER` yet invoked through the *caller's* client — that is
 what lets it read their tier from their own JWT while touching counter tables the caller
-has no grant on.
+has no grant on. It takes one unit and refuses any other amount. Giving a unit back is a
+separate function, `refund_quota`, that only the service role may run: a refund the
+caller could make is one a visitor could make from the browser.
 
 ### Bugs worth reading about
 

@@ -1,4 +1,4 @@
-import { callerClient } from './auth.ts'
+import { callerClient, serviceClient } from './auth.ts'
 
 /** Which ceiling refused the request. Returned by `platform.consume_quota_status`. */
 export type QuotaStatus =
@@ -48,16 +48,15 @@ export class QuotaError extends Error {
  * Runs as the caller so the RPC derives their tier from their own JWT — the
  * function is SECURITY DEFINER, which is what lets it touch the counter tables
  * without the caller having any grant on them.
+ *
+ * Always one unit, and there is no parameter for another amount: the database
+ * refuses anything else (migration 0010), because a caller-chosen amount is how
+ * a visitor used to hand themselves quota back.
  */
-export async function consumeQuota(
-  jwt: string,
-  app: string,
-  key: string,
-  amount = 1,
-): Promise<void> {
+export async function consumeQuota(jwt: string, app: string, key: string): Promise<void> {
   const { data, error } = await callerClient(jwt)
     .schema('platform')
-    .rpc('consume_quota_status', { p_app: app, p_key: key, p_amount: amount })
+    .rpc('consume_quota_status', { p_app: app, p_key: key })
   if (error) throw error
 
   const status = (data ?? 'unconfigured') as QuotaStatus
@@ -65,24 +64,30 @@ export async function consumeQuota(
 }
 
 /**
- * Returns a unit without failing the caller. Used for refunds — RAG Lab gives a
- * run back when the embedding provider errored before any vectors were bought,
- * so an upstream hiccup does not cost someone their allowance for the day.
+ * Gives one unit back. Used for refunds — RAG Lab returns a run when the
+ * embedding provider errored before any vectors were bought, so an upstream
+ * hiccup does not cost someone their allowance for the day.
+ *
+ * This is the one quota call that does not run as the caller, and it must not.
+ * A refund the caller can make is a refund a visitor can make from the browser,
+ * as often as they like; that was the hole migration 0010 closed. So it goes
+ * through the service role to `platform.refund_quota`, which no browser session
+ * may execute.
+ *
+ * `userId` must be `caller.userId` from `getCaller()`: the id read from a
+ * session this function verified. Never a field of the request body.
  *
  * Deliberately swallows its own errors: a failed refund must never turn a
- * successful request into a failed one.
+ * successful request into a failed one. It says so in the log instead, because
+ * a refund that fails every time is a visitor quietly losing their allowance.
  */
-export async function refundQuota(
-  jwt: string,
-  app: string,
-  key: string,
-  amount = 1,
-): Promise<void> {
+export async function refundQuota(userId: string, app: string, key: string): Promise<void> {
   try {
-    await callerClient(jwt)
+    const { error } = await serviceClient()
       .schema('platform')
-      .rpc('consume_quota_status', { p_app: app, p_key: key, p_amount: -amount })
-  } catch {
-    /* a refund that fails is not worth failing the request over */
+      .rpc('refund_quota', { p_user: userId, p_app: app, p_key: key })
+    if (error) console.error(`quota: could not refund ${app}:${key}`, error.message)
+  } catch (e) {
+    console.error(`quota: could not refund ${app}:${key}`, e instanceof Error ? e.message : e)
   }
 }

@@ -44,6 +44,36 @@ describe('platform RLS', () => {
     expect(second.data).toBe(false)
   })
 
+  // The two below are the hole migration 0010 closed. `consume_quota` used to
+  // add whatever amount it was handed, so a negative one gave quota back: to the
+  // caller, and to the ceiling every visitor shares. Any session could send it.
+  it('refuses any amount other than one, and charges nothing for the attempt', async () => {
+    const { db, userId } = await anonUser()
+    const used = async () => {
+      const { data } = await db.schema('platform')
+        .from('usage_counters').select('count')
+        .eq('user_id', userId).eq('app', 'recto').eq('key', 'messages')
+      return (data ?? []).reduce((sum, row) => sum + (row.count as number), 0)
+    }
+
+    const before = await used()
+    for (const amount of [-1000, -1, 0, 2]) {
+      const { data, error } = await db.schema('platform')
+        .rpc('consume_quota', { p_app: 'recto', p_key: 'messages', p_amount: amount })
+      expect(error?.code, `an amount of ${amount}`).toBe('22023')
+      expect(data).toBeNull()
+    }
+    expect(await used()).toBe(before)
+  })
+
+  it('does not let a visitor give themselves a unit back', async () => {
+    const { db, userId } = await anonUser()
+    const { error } = await db.schema('platform')
+      .rpc('refund_quota', { p_user: userId, p_app: 'recto', p_key: 'messages' })
+    // Permission denied. The function exists; a browser session may not run it.
+    expect(error?.code).toBe('42501')
+  })
+
   it('fails closed for an unconfigured quota key', async () => {
     const { db } = await anonUser()
     const { data } = await db.schema('platform')
