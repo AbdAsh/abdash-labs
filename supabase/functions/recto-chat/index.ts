@@ -54,6 +54,14 @@ function dbError(what: string, error: PostgrestFailure): Error {
  */
 function upstreamFailure(e: unknown, busyLine: string): Response {
   const message = e instanceof Error ? e.message : String(e)
+
+  // Explicitly not retryable, even though it reaches us as a 429: the embedding
+  // account is out of credit, and "wait a moment" would send the reader round a
+  // loop that cannot succeed. recto-ingest answers the same failure the same way.
+  if ((e as { retryable?: boolean })?.retryable === false) {
+    return jsonResponse({ error: message, retryable: false }, 503)
+  }
+
   const status = Number(/\b(\d{3})\b/.exec(message)?.[1] ?? 0)
   if (status === 429 || (status >= 500 && status <= 599)) {
     return jsonResponse({ error: busyLine, retryable: true }, 503)
