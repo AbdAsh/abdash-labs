@@ -30,11 +30,13 @@ export function callerClient(jwt: string): SupabaseClient {
   )
 }
 
-/** RLS-BYPASSING client. Legitimate in exactly two places, both of which have no
- *  caller to act as: `platform-health` (cron target) and `concierge-turn`'s per-IP
- *  rate limiter (unauthenticated site visitors). Anywhere else is a bug — quota
- *  enforcement does not need this, because `consume_quota` is SECURITY DEFINER
- *  and is called through the caller's own client. */
+/** RLS-BYPASSING client. Legitimate in exactly three places. Two have no caller
+ *  to act as: `platform-health` (cron target) and `concierge-turn`'s per-IP rate
+ *  limiter (unauthenticated site visitors). The third must not act as its caller:
+ *  `refundQuota`, because a refund a visitor's own session could make is a refund
+ *  they could make from the browser. Anywhere else is a bug — consuming quota
+ *  does not need this, because `consume_quota` is SECURITY DEFINER and is called
+ *  through the caller's own client. */
 export function serviceClient(): SupabaseClient {
   return createClient(
     Deno.env.get('SUPABASE_URL')!,

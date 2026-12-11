@@ -121,7 +121,7 @@ Deno.serve(async (req) => {
     let activeRunId = runId
     const charging = !activeRunId || !(await isValidRunId(activeRunId, caller.userId))
     if (charging) {
-      await consumeQuota(caller.jwt, 'raglab', 'runs', 1)
+      await consumeQuota(caller.jwt, 'raglab', 'runs')
       activeRunId = await mintRunId(caller.userId)
     }
 
@@ -137,7 +137,7 @@ Deno.serve(async (req) => {
       // not a run, and an anonymous visitor has two a day — two upstream hiccups
       // would lock them out for the rest of it. So put the unit back.
       if (charging) {
-        await refundQuota(caller.jwt, 'raglab', 'runs')
+        await refundQuota(caller.userId, 'raglab', 'runs')
       }
       throw e
     }

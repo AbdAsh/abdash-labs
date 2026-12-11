@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     assertPublicUrl(rawUrl)
 
     // --- from here the run costs a review ----------------------------------
-    await consumeQuota(caller.jwt, 'critiq', 'reviews', 1)
+    await consumeQuota(caller.jwt, 'critiq', 'reviews')
 
     const page = await guardedFetch(rawUrl, {
       maxBytes: PAGE_MAX_BYTES,

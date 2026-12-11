@@ -168,8 +168,8 @@ Deno.serve(async (req) => {
     // allowance and is charged once, on the first chunk. `chunks` is charged on
     // every call, which is what actually bounds spend: a client that lies about
     // chunkIndex to dodge the document charge still runs into the chunk ceiling.
-    await consumeQuota(caller.jwt, 'graphread', 'chunks', 1)
-    if (chunkIndex === 0) await consumeQuota(caller.jwt, 'graphread', 'extractions', 1)
+    await consumeQuota(caller.jwt, 'graphread', 'chunks')
+    if (chunkIndex === 0) await consumeQuota(caller.jwt, 'graphread', 'extractions')
 
     // The passage goes in bare. A trailing "quote wide enough to name an
     // endpoint" reminder was measured and reverted: reading as a *minimum*
