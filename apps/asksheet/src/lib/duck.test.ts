@@ -82,6 +82,75 @@ describe('duck', () => {
     expect(typeof result.rows[0]![0]).toBe('number')
   })
 
+  // Arrow hands dates, times and decimals over in forms that are only right once
+  // the column type is taken into account. Read without it, a date was shown as
+  // 1736812800000 and the sum of a whole-number column as the text "7", quotes
+  // and all, which also left any chart of that sum empty.
+  describe('result values', () => {
+    const typed = [
+      'id,signed_on,opened_at,start,amount,qty',
+      '1,2025-01-14,2025-01-14 10:30:00,10:30:00,1200.50,3',
+      '2,2025-02-03,2025-02-03 08:05:10,08:05:10.25,-880.25,4',
+    ].join('\n')
+    const first = async (sql: string) => {
+      await registerCsv(typed)
+      const result = await runQuery(sql)
+      return { row: result.rows[0]!, types: result.columns.map((column) => column.type) }
+    }
+
+    it('sums a whole-number column to a number', async () => {
+      const { row } = await first('select sum(qty) as total, sum(id) filter (where id > 5) as none from data')
+      expect(row).toEqual([7, null])
+    })
+
+    it('puts the point back in a decimal, negative ones included', async () => {
+      const { row } = await first(
+        `select cast(amount as decimal(18,4)) as a, cast(-0.05 as decimal(9,3)) as small,
+                qty * 1.5 as scaled, cast(12 as decimal(10,0)) as whole
+           from data order by id`,
+      )
+      expect(row).toEqual([1200.5, -0.05, 4.5, 12])
+    })
+
+    it('keeps every digit of a number too large for a double', async () => {
+      const { row } = await first(
+        `select 12345678901234567890::hugeint as big,
+                cast('-1234567890123456.789' as decimal(30,3)) as exact from data`,
+      )
+      expect(row).toEqual(['12345678901234567890', '-1234567890123456.789'])
+    })
+
+    it('shows a date as a date and a timestamp as the wall clock it was written as', async () => {
+      const { row } = await first(
+        `select signed_on, opened_at, date_trunc('month', signed_on) as month,
+                opened_at + interval 250 millisecond as later from data order by id`,
+      )
+      expect(row).toEqual(['2025-01-14', '2025-01-14T10:30:00', '2025-01-01', '2025-01-14T10:30:00.250'])
+    })
+
+    it('keeps the zone on a timestamp that has one', async () => {
+      const { row } = await first(`select timestamptz '2025-01-14 10:30:00+00' as at from data`)
+      expect(row).toEqual(['2025-01-14T10:30:00.000Z'])
+    })
+
+    it('shows a time of day as a clock time', async () => {
+      await registerCsv(typed)
+      const result = await runQuery('select start from data order by id')
+      expect(result.rows).toEqual([['10:30:00'], ['08:05:10.25']])
+    })
+
+    it('does not show the rounding of a double as if it were data', async () => {
+      const { row } = await first('select 0.1::double + 0.2::double as sum, 46258.23999999999::double as money from data')
+      expect(row).toEqual([0.3, 46258.24])
+    })
+
+    it('leaves what was already right alone', async () => {
+      const { row, types } = await first(`select id, amount, 'text' as t, id = 1 as flag, null as nothing from data order by id`)
+      expect(row).toEqual([1, 1200.5, 'text', true, null])
+      expect(types[0]).toMatch(/Int/)
+    })
+  })
+
   it('answers the outlier question the product is built around', async () => {
     await registerCsv(CSV, 'data')
     const result = await runQuery(
