@@ -152,19 +152,114 @@ function requireDb(): duckdb.AsyncDuckDB {
 }
 
 /**
- * Arrow hands back BigInt for 64-bit integers and typed proxies for nested
- * values. Neither survives `JSON.stringify` or a React render, so everything is
- * flattened here rather than at each display site.
+ * The Arrow column types whose values do not mean what they look like.
+ *
+ * The numbers are Arrow's own (its `Type` enum, which mirrors the file format).
+ * They are spelled out here because `apache-arrow` arrives through DuckDB-WASM
+ * and is not a dependency this app declares.
  */
-function normalize(value: unknown): unknown {
+const ARROW_DECIMAL = 7
+const ARROW_DATE = 8
+const ARROW_TIME = 9
+const ARROW_TIMESTAMP = 10
+
+/** The parts of an Arrow `DataType` that decide how a value is read. */
+interface ArrowType {
+  typeId?: number
+  /** Decimals: how many of the digits sit after the point. */
+  scale?: number
+  /** Times: 0 seconds, 1 milliseconds, 2 microseconds, 3 nanoseconds. */
+  unit?: number
+  /** Timestamps: set when the column is `TIMESTAMP WITH TIME ZONE`. */
+  timezone?: string | null
+}
+
+/**
+ * A decimal as a number, or as its exact text when a number cannot hold it.
+ *
+ * Arrow stores a decimal as its digits with the point taken out, and the point's
+ * position in the column type: 1200.5000 in a `DECIMAL(18,4)` arrives as
+ * 12005000. DuckDB also answers `SUM` over whole numbers with a 128-bit integer,
+ * which reaches here as a decimal with no digits after the point, so the commonest
+ * aggregate there is came back as text.
+ */
+function decimalValue(value: unknown, scale: number): number | string {
+  const digits = String(value)
+  const negative = digits.startsWith('-')
+  const body = negative ? digits.slice(1) : digits
+  if (!/^\d+$/.test(body)) return digits
+
+  const padded = body.padStart(scale + 1, '0')
+  const text =
+    (negative ? '-' : '') +
+    (scale > 0 ? `${padded.slice(0, -scale)}.${padded.slice(-scale)}` : body)
+  // A double carries fifteen significant digits exactly. Past that the text is
+  // the truth and a number would be a rounding of it.
+  return body.replace(/^0+/, '').length <= 15 ? Number(text) : text
+}
+
+/** Seconds, milliseconds, microseconds or nanoseconds since midnight, as a clock time. */
+function timeOfDay(value: number | bigint, unit: number): string {
+  const perSecond = [1n, 1_000n, 1_000_000n, 1_000_000_000n][unit] ?? 1_000_000n
+  const total = BigInt(value)
+  const seconds = total / perSecond
+  const pad = (n: bigint) => String(n).padStart(2, '0')
+  const clock = `${pad(seconds / 3600n)}:${pad((seconds / 60n) % 60n)}:${pad(seconds % 60n)}`
+  const fraction = total % perSecond
+  if (fraction === 0n) return clock
+  const width = String(perSecond).length - 1
+  return `${clock}.${String(fraction).padStart(width, '0').replace(/0+$/, '')}`
+}
+
+/**
+ * Turns one cell into something a table, a chart and a CSV file can all show.
+ *
+ * It needs the column's type, not only the value. Arrow hands a date over as a
+ * count of milliseconds, a time of day as a count of microseconds and a decimal
+ * as bare digits; read without the type, a date was shown as 1736812800000, a
+ * `SUM` of whole numbers as the text "7" (quotes included, which also emptied
+ * any chart of it), and 1200.5 as 12005000.
+ *
+ * BigInt and nested values are flattened for the older reason: neither survives
+ * `JSON.stringify` or a React render.
+ */
+function normalize(value: unknown, type?: ArrowType): unknown {
+  if (value === null || value === undefined) return value
+
+  switch (type?.typeId) {
+    case ARROW_DECIMAL:
+      return decimalValue(value, type.scale ?? 0)
+    case ARROW_DATE:
+      if (typeof value === 'number') return new Date(value).toISOString().slice(0, 10)
+      break
+    case ARROW_TIMESTAMP:
+      if (typeof value === 'number') {
+        const iso = new Date(value).toISOString()
+        // A plain TIMESTAMP has no zone, so it is shown as the wall clock it is.
+        // Only a column that carries a zone keeps the Z.
+        return type.timezone ? iso : iso.slice(0, -1).replace(/\.000$/, '')
+      }
+      break
+    case ARROW_TIME:
+      if (typeof value === 'number' || typeof value === 'bigint') {
+        return timeOfDay(value, type.unit ?? 2)
+      }
+      break
+  }
+
   if (typeof value === 'bigint') {
     return value >= BigInt(Number.MIN_SAFE_INTEGER) && value <= BigInt(Number.MAX_SAFE_INTEGER)
       ? Number(value)
       : value.toString()
   }
+  // Fifteen significant digits is what a double holds exactly; the sixteenth and
+  // seventeenth are how 46258.24 turns up as 46258.23999999999 after a SUM.
+  if (typeof value === 'number' && Number.isFinite(value) && !Number.isInteger(value)) {
+    return Number(value.toPrecision(15))
+  }
   if (value instanceof Date) return value.toISOString()
   if (value instanceof Uint8Array) return `<${value.byteLength} bytes>`
-  if (value !== null && typeof value === 'object') {
+  if (typeof value === 'object') {
     try {
       return JSON.parse(JSON.stringify(value)) as unknown
     } catch {
@@ -283,13 +378,14 @@ export async function runQuery(
       }),
     ])
 
-    const columns: ColumnInfo[] = table.schema.fields.map((field) => ({
+    const fields = table.schema.fields
+    const columns: ColumnInfo[] = fields.map((field) => ({
       name: field.name,
       type: String(field.type),
     }))
     const all = table.toArray().map((row) => {
       const record = row as unknown as Record<string, unknown>
-      return columns.map((column) => normalize(record[column.name]))
+      return fields.map((field) => normalize(record[field.name], field.type as ArrowType))
     })
     const truncated = maxRows > 0 && all.length > maxRows
 
