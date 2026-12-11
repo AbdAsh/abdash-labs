@@ -138,21 +138,39 @@ async function generate(
 
   abort = new AbortController()
   const signal = abort.signal
+  // The engine this reply started on: `unload` can clear the module's own
+  // reference while the loop below is still reading.
+  const running = engine
 
   try {
-    const stream = await engine.chat.completions.create({
+    const stream = await running.chat.completions.create({
       messages: kept as never,
       stream: true,
       ...(maxTokens ? { max_tokens: maxTokens } : {}),
     })
 
     for await (const chunk of stream) {
-      if (signal.aborted) break
+      if (signal.aborted) {
+        // Stop does not leave this loop. It reads the rest and throws it away.
+        //
+        // WebLLM holds a lock from `create()` until its stream reaches its own
+        // end, and frees it nowhere else. Leaving early ends the stream where
+        // it stands, the lock stays taken, and the next message waits on it
+        // for ever: Stop, then send, and nothing answered until a reload.
+        // Asked to interrupt, WebLLM ends the stream within a token, so the
+        // rest is short.
+        //
+        // The request is repeated on every chunk because WebLLM forgets one
+        // that arrives before the reply has started (it clears the flag as a
+        // reply starts), and a Stop it never heard would run the reply to its
+        // full length with nothing on screen.
+        void running.interruptGenerate()
+        continue
+      }
       const text = chunk.choices[0]?.delta?.content
       if (text) post({ type: 'token', text })
     }
 
-    if (signal.aborted) await engine.interruptGenerate()
     post({ type: 'done' })
   } catch (error) {
     const message = messageOf(error)
