@@ -11,9 +11,12 @@
   "dependencies": {
     "@labs/doc-core": "*",
     "@labs/platform": "*",
+    "@labs/ui": "*",
     "react": "^19.2.7",
     "react-dom": "^19.2.3",
-    "react-force-graph-2d": "^1.29.1",
-    "@labs/ui": "*"
+    "react-force-graph-2d": "^1.29.1"
+  },
+  "devDependencies": {
+    "d3-force-3d": "3.0.6"
   }
 }
