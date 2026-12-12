@@ -352,26 +352,65 @@ button:disabled {
   color: var(--danger);
 }
 
+/*
+ * The map gets exactly the space left under the header and the filters: on a
+ * wide screen the page does not scroll, the panel beside the map does. Without
+ * a fixed height the map was as tall as the tallest thing in the row, so
+ * opening a long panel pushed the graph below the fold.
+ *
+ * Each height is given twice. A browser that does not know the newer unit
+ * drops that line and keeps the one before it.
+ */
+.app {
+  height: calc(100vh - var(--labs-banner-h));
+  height: calc(100dvh - var(--labs-banner-h));
+}
+
 .workspace {
   display: flex;
   flex: 1;
-  min-height: 0;
+  min-height: 16rem;
+  overflow: hidden;
 }
 
 .graph-canvas {
   position: relative;
   flex: 1;
   min-width: 0;
-  min-height: 60dvh;
+  min-height: 0;
+  overflow: hidden;
 }
 
-.isolate-exit {
+/*
+ * The canvas is drawn at the size this box was last measured at. Taken out of
+ * the flow, that size cannot hold the box open: left in it, the map could grow
+ * with its space and never shrink again.
+ */
+.graph-canvas > div:first-child {
+  position: absolute;
+  inset: 0;
+}
+
+.isolate-exit,
+.graph-fit {
   position: absolute;
   top: 0.75rem;
   left: 0.75rem;
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--line-2);
   font-size: 0.8rem;
+}
+
+.graph-fit {
+  left: auto;
+  right: 0.75rem;
+}
+
+/* On a narrow screen the two do not fit side by side. */
+@media (max-width: 480px) {
+  .isolate-exit ~ .graph-fit {
+    top: 3.6rem;
+  }
 }
 
 .graph-empty {
@@ -395,7 +434,6 @@ button:disabled {
   border-left: 1px solid var(--border);
   background: var(--surface);
   overflow-y: auto;
-  max-height: calc(100dvh - 8rem - var(--labs-banner-h));
 }
 
 .panel-head {
@@ -566,13 +604,25 @@ button:disabled {
  * quotes, and the panel closes with the × in its header.
  */
 @media (max-width: 720px) {
+  /*
+   * Here the page scrolls, and the map is a fixed share of the screen: of the
+   * screen with the browser's bars showing, so that it does not change size,
+   * and the map with it, every time they slide away.
+   */
+  .app {
+    height: auto;
+  }
+
   .workspace {
     position: relative;
     flex-direction: column;
+    overflow: visible;
   }
 
   .graph-canvas {
-    min-height: 60dvh;
+    flex: none;
+    height: 62vh;
+    height: 62svh;
   }
 
   .panel {

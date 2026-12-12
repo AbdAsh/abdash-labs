@@ -14,6 +14,16 @@ export const SW_SCOPE = '/planemode/'
 export const SW_URL = '/planemode/sw.js'
 
 /**
+ * The script every generated worker imports, by which a new build takes over
+ * from the one before it: public/take-over.js, which says why. Named here so
+ * that the build config and a test agree on the file.
+ */
+export const SW_TAKEOVER = 'take-over.js'
+
+/** How long a new worker is given to reload this page before the page reloads itself. */
+export const TAKEOVER_GRACE_MS = 1500
+
+/**
  * The second layer of the scoping defence, consumed by `vite.config.ts` as
  * Workbox's `navigateFallbackDenylist`.
  *
@@ -48,6 +58,10 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
   const container = (globalThis as { navigator?: Partial<Navigator> }).navigator?.serviceWorker
   if (!container || typeof container.register !== 'function') return null
 
+  // Before anything is waited for: a new worker can take over at any moment,
+  // registration included.
+  reloadIfLeftBehind(container)
+
   let registration: ServiceWorkerRegistration
   try {
     registration = await container.register(SW_URL, {
@@ -65,49 +79,33 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
     return null
   }
 
-  takeUpdatesImmediately(container, registration)
   return registration
 }
 
 /**
- * Lets a new build replace the running one on the next load.
+ * The page's part in an update, which is a fallback.
  *
- * Without this a returning visitor keeps the previously cached shell until they
- * close every PlaneMode tab, because that is when a waiting worker is allowed
- * to activate. It is the default, and for most offline apps it is the safe
- * default — but here it means a visitor who saw this page once is pinned to
- * whatever it looked like that day. That is not theoretical: an entire restyle
- * shipped and this app kept serving the old stylesheet, which cost real time to
- * diagnose because the served bundle and the built bundle disagreed.
+ * A new build's worker takes over as soon as it has installed, and reloads the
+ * pages it takes over (public/take-over.js). That used to be done from here,
+ * and it could not be relied on: the page that has to do it is the old one,
+ * out of the old cache, which may have been cached before the code existed.
  *
- * The generated worker already listens for SKIP_WAITING; nothing was sending it.
+ * What is left for the page is the browser in which a worker cannot navigate a
+ * page. There the page would stay as it is, running the old build's code while
+ * the new worker has already cleared the old build's files from the cache. So
+ * a page that sees its worker replaced waits a moment for the reload, and if
+ * it is still here, reloads itself.
  *
- * `reloaded` guards the one real hazard here. `controllerchange` also fires on
- * the very first registration, and reloading on that would be an infinite loop.
- * Reloading is limited to the case where a controller was already in place —
- * an update, not an install — and to once per page.
+ * Only a page that a worker loaded can be left behind. A first visit has no
+ * worker to be replaced, and is never reloaded.
  */
-function takeUpdatesImmediately(
-  container: Partial<ServiceWorkerContainer>,
-  registration: ServiceWorkerRegistration,
-): void {
-  const prompt = (worker: ServiceWorker | null) => {
-    if (worker?.state === 'installed' && container.controller) {
-      worker.postMessage({ type: 'SKIP_WAITING' })
-    }
-  }
+function reloadIfLeftBehind(container: Partial<ServiceWorkerContainer>): void {
+  if (!container.controller) return
 
-  prompt(registration.waiting)
-
-  registration.addEventListener?.('updatefound', () => {
-    const installing = registration.installing
-    installing?.addEventListener('statechange', () => prompt(installing))
-  })
-
-  let reloaded = false
+  let replaced = false
   container.addEventListener?.('controllerchange', () => {
-    if (reloaded) return
-    reloaded = true
-    globalThis.location?.reload()
+    if (replaced) return
+    replaced = true
+    setTimeout(() => globalThis.location?.reload(), TAKEOVER_GRACE_MS)
   })
 }

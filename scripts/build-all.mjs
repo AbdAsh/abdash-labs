@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process'
 import { mkdirSync, cpSync, existsSync, readdirSync, rmSync, readFileSync } from 'node:fs'
 import { checkRedirects, htmlHandlingFrom } from './check-redirects.mjs'
+import { workerProblems } from '../apps/planemode/check-worker.mjs'
 
 // Directories starting with `_` are not apps: `_shell` is the origin landing page
 // and `_probe-*` are throwaway harnesses. Everything else in apps/ builds.
@@ -41,6 +42,21 @@ for (const app of APPS) {
   rmSync(`apps/${app}/dist`, { recursive: true, force: true })
   execSync(`npm run build -w apps/${app}`, { stdio: 'inherit' })
   cpSync(`apps/${app}/dist`, `dist/${app}`, { recursive: true })
+}
+
+// PlaneMode is the one app with a service worker, and a worker that has lost
+// the script it takes over with still builds and still works. It is checked
+// here, on what was built, because here is where a deploy can still be stopped.
+if (APPS.includes('planemode')) {
+  const problems = workerProblems(readFileSync('dist/planemode/sw.js', 'utf8'), (file) =>
+    existsSync(`dist/planemode/${file}`),
+  )
+  if (problems.length > 0) {
+    console.error('planemode: the built service worker would leave returning visitors on an old build:')
+    for (const problem of problems) console.error(`  ${problem}`)
+    process.exit(1)
+  }
+  console.log('planemode: the service worker takes over from older builds')
 }
 
 // Landing page and routing rules sit at the origin root.

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
-import { NAVIGATE_FALLBACK_DENYLIST, SW_SCOPE } from './src/sw-register'
+import { NAVIGATE_FALLBACK_DENYLIST, SW_SCOPE, SW_TAKEOVER } from './src/sw-register'
 
 /**
  * PlaneMode is served from `labs.abdash.net/planemode/`, one of seven apps on a
@@ -50,7 +50,12 @@ export default defineConfig({
         // outside Latin still loads on demand, and falls back to a system font
         // if it is first needed with the network already off.
         globPatterns: ['**/*.{js,css,html,svg,png}', '**/*-latin-[0-9]*.woff2'],
-        globIgnores: ['**/*.wasm', '**/*.bin', '**/*.params', '**/model*/**'],
+        // The last entry is a part of the worker itself (see `importScripts`
+        // below), fetched with it and not from the cache it fills.
+        globIgnores: ['**/*.wasm', '**/*.bin', '**/*.params', '**/model*/**', SW_TAKEOVER],
+        // How a new build takes over from the one before it, without relying
+        // on the page that is being replaced: public/take-over.js.
+        importScripts: [SW_TAKEOVER],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/planemode/index.html',
         // The second half of the scoping defence. Even if the worker were

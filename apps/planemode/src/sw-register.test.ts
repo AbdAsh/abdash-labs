@@ -3,6 +3,7 @@ import {
   registerServiceWorker,
   SW_SCOPE,
   SW_URL,
+  TAKEOVER_GRACE_MS,
   isScopedToPlaneMode,
   NAVIGATE_FALLBACK_DENYLIST,
 } from './sw-register'
@@ -10,6 +11,7 @@ import {
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 
 describe('registerServiceWorker', () => {
@@ -81,6 +83,105 @@ describe('registerServiceWorker', () => {
       serviceWorker: { register: vi.fn().mockRejectedValue(new Error('insecure context')) },
     })
     await expect(registerServiceWorker()).resolves.toBeNull()
+  })
+})
+
+// A new build's worker takes over by itself and reloads the pages it inherits
+// (public/take-over.js). What the page keeps is a fallback, for a browser in
+// which the worker cannot navigate a page: left alone, that page would go on
+// running the old build's code against the new build's cache.
+describe('a page whose worker is replaced', () => {
+  /** A page that a worker loaded, in a browser that lets a test replace that worker. */
+  function controlledPage(controller: object | null) {
+    const listeners = new Map<string, () => void>()
+    const reload = vi.fn()
+    vi.stubGlobal('navigator', {
+      serviceWorker: {
+        controller,
+        register: vi.fn().mockResolvedValue({ scope: 'https://labs.abdash.net/planemode/' }),
+        addEventListener: (type: string, listener: () => void) => listeners.set(type, listener),
+      },
+    })
+    vi.stubGlobal('location', { reload })
+    return { reload, replaceWorker: () => listeners.get('controllerchange')?.() }
+  }
+
+  it('gives the new worker a moment to reload it, and reloads itself if that has not happened', async () => {
+    vi.useFakeTimers()
+    const { reload, replaceWorker } = controlledPage({})
+    await registerServiceWorker()
+
+    replaceWorker()
+    await vi.advanceTimersByTimeAsync(TAKEOVER_GRACE_MS - 1)
+    expect(reload).not.toHaveBeenCalled()
+
+    await vi.advanceTimersByTimeAsync(1)
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('reloads once, however many times the worker changes', async () => {
+    vi.useFakeTimers()
+    const { reload, replaceWorker } = controlledPage({})
+    await registerServiceWorker()
+
+    replaceWorker()
+    replaceWorker()
+    await vi.advanceTimersByTimeAsync(TAKEOVER_GRACE_MS * 3)
+
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('is not reloaded on a first visit, when the worker it gets is the first it has had', async () => {
+    vi.useFakeTimers()
+    const { reload, replaceWorker } = controlledPage(null)
+    await registerServiceWorker()
+
+    replaceWorker()
+    await vi.advanceTimersByTimeAsync(TAKEOVER_GRACE_MS * 3)
+
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('is watching before registration has finished, since a new worker can take over during it', async () => {
+    vi.useFakeTimers()
+    const listeners = new Map<string, () => void>()
+    const reload = vi.fn()
+    let finishRegistering: (registration: object) => void = () => {}
+    vi.stubGlobal('navigator', {
+      serviceWorker: {
+        controller: {},
+        register: vi.fn(() => new Promise((resolve) => (finishRegistering = resolve))),
+        addEventListener: (type: string, listener: () => void) => listeners.set(type, listener),
+      },
+    })
+    vi.stubGlobal('location', { reload })
+
+    const registering = registerServiceWorker()
+    listeners.get('controllerchange')?.()
+    await vi.advanceTimersByTimeAsync(TAKEOVER_GRACE_MS)
+    expect(reload).toHaveBeenCalledOnce()
+
+    finishRegistering({ scope: 'https://labs.abdash.net/planemode/' })
+    await registering
+  })
+
+  it('does not ask a waiting worker to take over: the worker does that itself', async () => {
+    const postMessage = vi.fn()
+    vi.stubGlobal('navigator', {
+      serviceWorker: {
+        controller: {},
+        register: vi.fn().mockResolvedValue({
+          scope: 'https://labs.abdash.net/planemode/',
+          waiting: { state: 'installed', postMessage },
+          addEventListener: vi.fn(),
+        }),
+        addEventListener: vi.fn(),
+      },
+    })
+
+    await registerServiceWorker()
+
+    expect(postMessage).not.toHaveBeenCalled()
   })
 })
 
