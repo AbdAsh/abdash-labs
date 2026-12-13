@@ -190,6 +190,115 @@ function circleBox(node: Pick<Placed, 'degree'>): Room {
   return { halfWidth: r, above: r, below: r }
 }
 
+/* ── Presses ────────────────────────────────────────────────────────────── */
+
+/** A box on the map, in graph units. */
+export interface Box {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+/** How far below its dot a name is written, in pixels: further under the ring a selected entity wears. */
+const NAME_GAP_PX = 3
+const NAME_GAP_SELECTED_PX = 6
+/** How far around a name a press still counts as on it, in pixels. */
+const NAME_PRESS_MARGIN_PX = 2
+
+/** Where an entity's name starts, below its dot. */
+export function nameTop(node: Pick<Placed, 'y' | 'degree'>, zoom: number, selected: boolean): number {
+  return (node.y ?? 0) + nodeRadius(node.degree) + (selected ? NAME_GAP_SELECTED_PX : NAME_GAP_PX) / zoom
+}
+
+/**
+ * The box an entity's name is written in, which is where a press on the name
+ * lands. `size` is the size the name is drawn at (see `nameAt`) and `width` how
+ * wide it comes out at that size, which only the canvas can say.
+ */
+export function nameBox(
+  node: Pick<Placed, 'x' | 'y' | 'degree'>,
+  size: number,
+  width: number,
+  zoom: number,
+  selected: boolean,
+): Box {
+  const margin = NAME_PRESS_MARGIN_PX / zoom
+  return {
+    left: (node.x ?? 0) - width / 2 - margin,
+    top: nameTop(node, zoom, selected) - margin,
+    width: width + 2 * margin,
+    height: (size * NAME_LINE) / NAME_FONT + 2 * margin,
+  }
+}
+
+/**
+ * The other entities whose dots a box reaches, each dot taken `margin` larger
+ * than it is drawn.
+ *
+ * A long name runs past the room the layout keeps for it, and while the map is
+ * settling anything can lie over anything. A press on a dot is always for that
+ * dot's entity, so a name gives way wherever one of these is.
+ */
+export function dotsOn(box: Box, nodes: readonly Placed[], own: Pick<Placed, 'id'>, margin: number): Placed[] {
+  return nodes.filter((other) => {
+    if (other.id === own.id || other.x === undefined || other.y === undefined) return false
+    const reach = nodeRadius(other.degree) + margin
+    const across = Math.max(box.left - other.x, 0, other.x - (box.left + box.width))
+    const down = Math.max(box.top - other.y, 0, other.y - (box.top + box.height))
+    return across * across + down * down < reach * reach
+  })
+}
+
+/**
+ * What is left of a box when others are taken out of it: boxes that do not
+ * overlap one another, and together cover the box except where a hole is.
+ */
+export function without(box: Box, holes: readonly Box[]): Box[] {
+  let pieces = [box]
+  for (const hole of holes) pieces = pieces.flatMap((piece) => around(piece, hole))
+  return pieces
+}
+
+/** A box less one hole: the strips above and below the hole, and the ones beside it in between. */
+function around(box: Box, hole: Box): Box[] {
+  const right = box.left + box.width
+  const bottom = box.top + box.height
+  const holeLeft = Math.max(box.left, hole.left)
+  const holeRight = Math.min(right, hole.left + hole.width)
+  const holeTop = Math.max(box.top, hole.top)
+  const holeBottom = Math.min(bottom, hole.top + hole.height)
+  if (holeLeft >= holeRight || holeTop >= holeBottom) return [box]
+
+  const pieces: Box[] = []
+  if (holeTop > box.top) pieces.push({ left: box.left, top: box.top, width: box.width, height: holeTop - box.top })
+  if (holeBottom < bottom) pieces.push({ left: box.left, top: holeBottom, width: box.width, height: bottom - holeBottom })
+  if (holeLeft > box.left) pieces.push({ left: box.left, top: holeTop, width: holeLeft - box.left, height: holeBottom - holeTop })
+  if (holeRight < right) pieces.push({ left: holeRight, top: holeTop, width: right - holeRight, height: holeBottom - holeTop })
+  return pieces
+}
+
+/**
+ * The part of a name's box that takes a press for its entity: all of it but
+ * the dots of other entities, each left alone in the square it and `margin`
+ * around it fit in.
+ *
+ * A square and not the circle, so that every edge is straight and can be
+ * painted on whole pixels. The picture presses are looked up in goes by exact
+ * colours, and an edge that is not on whole pixels is a line of blended ones
+ * that are no entity's: across a dot, that is a line on which the dot cannot
+ * be pressed.
+ */
+export function clearOfDots(box: Box, nodes: readonly Placed[], own: Pick<Placed, 'id'>, margin: number): Box[] {
+  return without(
+    box,
+    dotsOn(box, nodes, own, margin).map((dot) => {
+      const reach = nodeRadius(dot.degree) + margin
+      return { left: (dot.x ?? 0) - reach, top: (dot.y ?? 0) - reach, width: 2 * reach, height: 2 * reach }
+    }),
+  )
+}
+
 /* ── Forces ─────────────────────────────────────────────────────────────── */
 
 /**
@@ -478,4 +587,53 @@ export function frame(
     x: (left + right) / 2 - (clear.left - clear.right) / 2 / zoom,
     y: (top + bottom) / 2 - (clear.top - clear.bottom) / 2 / zoom,
   }
+}
+
+/**
+ * The entity whose dot a point is on, each dot taken `margin` larger than it
+ * is drawn. Where two overlap it is the one drawn last, which is the one on
+ * top.
+ *
+ * An entity is carried by its dot and by nothing else. Its name takes a
+ * press, but a drag that starts on a name pans the map: names cover a good
+ * part of a small screen, and a map that cannot be moved without picking an
+ * entity up is worse than one whose names cannot be dragged.
+ */
+export function dotAt(point: { x: number; y: number }, nodes: readonly Placed[], margin: number): Placed | undefined {
+  for (let i = nodes.length - 1; i >= 0; i -= 1) {
+    const node = nodes[i]!
+    if (node.x === undefined || node.y === undefined) continue
+    if (Math.hypot(node.x - point.x, node.y - point.y) <= nodeRadius(node.degree) + margin) return node
+  }
+  return undefined
+}
+
+/* ── Moving the view ────────────────────────────────────────────────────── */
+
+/**
+ * The view part of the way from one to another. `t` goes from 0 to 1, and the
+ * view covers most of the way early and slows as it arrives.
+ */
+export function between(from: View, to: View, t: number): View {
+  if (t <= 0) return { ...from }
+  if (t >= 1) return { ...to }
+  const done = t * (2 - t)
+  return {
+    zoom: from.zoom + (to.zoom - from.zoom) * done,
+    x: from.x + (to.x - from.x) * done,
+    y: from.y + (to.y - from.y) * done,
+  }
+}
+
+/**
+ * Whether two views show the same picture, to within what can be seen: less
+ * than half a pixel apart, and less than a fifth of a percent in size.
+ *
+ * The map is fitted again whenever its space changes, and often the fit is
+ * the view it already has. Moving the view there anyway is not nothing: the
+ * graph library takes every change of view for a drag in progress. See `fit`
+ * in GraphView.
+ */
+export function sameView(a: View, b: View): boolean {
+  return Math.abs(a.zoom / b.zoom - 1) < 0.002 && Math.hypot(a.x - b.x, a.y - b.y) * b.zoom < 0.5
 }

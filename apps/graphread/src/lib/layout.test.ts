@@ -6,20 +6,28 @@ import {
   NAMES_FROM,
   NAME_FONT,
   arrange,
+  between,
+  clearOfDots,
+  dotAt,
+  dotsOn,
   frame,
   hold,
   labelBox,
   letGo,
   nameAt,
+  nameBox,
   nameWidth,
   nodeRadius,
   sameGround,
+  sameView,
   settingFor,
   settleTicks,
   type ForceHost,
   type Ground,
   type Placed,
   type Setting,
+  without,
+  type Box,
 } from './layout'
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -473,5 +481,228 @@ describe('the size of a name', () => {
     expect(nameAt(1.5, 'dotted', leaf, true)).not.toBeNull()
     expect(nameAt(0.5, 'dotted', hub, false)! * 0.5).toBeCloseTo(11)
     expect(nameAt(4, 'dotted', hub, false)! * 4).toBeCloseTo(14)
+  })
+})
+
+describe('the box a name is written in', () => {
+  const entity = { id: 'helix', name: 'Helix Labs', degree: 4, x: 100, y: 50 }
+  const dotEdge = entity.y + nodeRadius(entity.degree)
+
+  it('is centred under the dot, and as wide as the name is drawn', () => {
+    const box = nameBox(entity, NAME_FONT, 46, 1, false)
+    expect(box.left + box.width / 2).toBeCloseTo(100)
+    expect(box.width).toBeGreaterThanOrEqual(46)
+    expect(box.width).toBeLessThan(46 + 6)
+  })
+
+  it('starts below the dot and is tall enough for letters that hang below the line', () => {
+    const box = nameBox(entity, NAME_FONT, 46, 1, false)
+    expect(box.top).toBeGreaterThan(dotEdge)
+    expect(box.top).toBeLessThan(dotEdge + 3)
+    expect(box.top + box.height).toBeGreaterThan(dotEdge + 3 + NAME_FONT * 1.15)
+  })
+
+  it('is lower under a selected entity, whose ring takes the room', () => {
+    expect(nameBox(entity, NAME_FONT, 46, 1, true).top).toBeGreaterThan(nameBox(entity, NAME_FONT, 46, 1, false).top)
+  })
+
+  it('keeps the same distance from the dot on screen, whatever the zoom', () => {
+    const near = nameBox(entity, NAME_FONT, 46, 1, false).top - dotEdge
+    const far = nameBox(entity, NAME_FONT, 46, 0.5, false).top - dotEdge
+    expect(far * 0.5).toBeCloseTo(near * 1)
+  })
+})
+
+describe('the dots a name reaches', () => {
+  const own: Placed = { id: 'own', name: 'Delft University of Technology', degree: 1, x: 0, y: 0 }
+  const box = { left: -60, top: 8, width: 120, height: 14 }
+  const at = (id: string, x: number, y: number, degree = 1): Placed => ({ id, name: id, degree, x, y })
+
+  it('are the other entities whose dots it lies over', () => {
+    const under = at('under', 40, 15)
+    const beside = at('beside', 63, 15)
+    const reached = dotsOn(box, [own, under, beside, at('clear', 200, 15), at('above', 0, -40)], own, 0)
+    expect(reached.map((n) => n.id)).toEqual(['under', 'beside'])
+  })
+
+  it('are never the entity’s own, though its dot touches its name', () => {
+    expect(dotsOn(box, [own], own, 3)).toEqual([])
+  })
+
+  it('include a dot that only the margin for a press brings within reach', () => {
+    const near = at('near', 60 + nodeRadius(1) + 2, 15)
+    expect(dotsOn(box, [near], own, 0)).toEqual([])
+    expect(dotsOn(box, [near], own, 3)).toEqual([near])
+  })
+
+  it('go by the distance to the corner, for a dot that is diagonally off one', () => {
+    const r = nodeRadius(1)
+    // Past the right edge by most of a radius, and above the top by the same: outside the circle's reach.
+    const corner = at('corner', 60 + r * 0.8, 8 - r * 0.8)
+    expect(dotsOn(box, [corner], own, 0)).toEqual([])
+  })
+
+  it('leave out an entity that has not been placed yet', () => {
+    expect(dotsOn(box, [{ id: 'new', name: 'new', degree: 1 }], own, 3)).toEqual([])
+  })
+})
+
+describe('a box with others taken out of it', () => {
+  const box: Box = { left: 0, top: 0, width: 100, height: 20 }
+  const area = (boxes: Box[]) => boxes.reduce((sum, b) => sum + b.width * b.height, 0)
+  const overlap = (a: Box, b: Box) =>
+    Math.max(0, Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left)) *
+    Math.max(0, Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top))
+  /** The pieces lie inside the box, off the holes and off each other, and nothing else of the box is missing. */
+  const expectExact = (pieces: Box[], holes: Box[], missing: number) => {
+    for (const piece of pieces) {
+      expect(piece.width).toBeGreaterThan(0)
+      expect(piece.height).toBeGreaterThan(0)
+      expect(overlap(piece, box)).toBeCloseTo(piece.width * piece.height)
+      for (const hole of holes) expect(overlap(piece, hole)).toBe(0)
+      for (const other of pieces) if (other !== piece) expect(overlap(piece, other)).toBe(0)
+    }
+    expect(area(pieces)).toBeCloseTo(100 * 20 - missing)
+  }
+
+  it('is the box itself when there is nothing to take out', () => {
+    expect(without(box, [])).toEqual([box])
+    expect(without(box, [{ left: 200, top: 0, width: 10, height: 10 }])).toEqual([box])
+  })
+
+  it('is the box around a hole in its middle', () => {
+    const hole = { left: 40, top: 5, width: 10, height: 10 }
+    expectExact(without(box, [hole]), [hole], 100)
+  })
+
+  it('loses only the part of a hole that is in it', () => {
+    // Over the top right corner: 10 wide and 8 high of it are inside.
+    const hole = { left: 90, top: -12, width: 30, height: 20 }
+    expectExact(without(box, [hole]), [hole], 80)
+  })
+
+  it('is nothing at all under a hole that covers it', () => {
+    expect(without(box, [{ left: -5, top: -5, width: 200, height: 50 }])).toEqual([])
+  })
+
+  it('is cut in two by a hole that goes through it', () => {
+    const hole = { left: 45, top: -10, width: 10, height: 40 }
+    const pieces = without(box, [hole])
+    expect(pieces).toHaveLength(2)
+    expectExact(pieces, [hole], 200)
+  })
+
+  it('takes out every hole, where they overlap each other too', () => {
+    const holes = [
+      { left: 10, top: 4, width: 12, height: 12 },
+      { left: 18, top: 8, width: 12, height: 30 },
+      { left: 70, top: -5, width: 8, height: 10 },
+    ]
+    // 12x12, then 12x12 of the second less the 4x8 they share, then 8x5.
+    expectExact(without(box, holes), holes, 144 + (144 - 32) + 40)
+  })
+})
+
+describe('the part of a name that takes a press', () => {
+  const own: Placed = { id: 'own', name: 'Rotterdam', degree: 3, x: 0, y: 0 }
+  const box: Box = { left: -40, top: 8, width: 80, height: 14 }
+
+  it('is the whole of its box when no other entity’s dot is on it', () => {
+    const far: Placed = { id: 'far', name: 'far', degree: 1, x: 300, y: 0 }
+    expect(clearOfDots(box, [own, far], own, 3)).toEqual([box])
+  })
+
+  it('leaves another entity’s dot alone, with the margin a press on that dot is given', () => {
+    const other: Placed = { id: 'other', name: 'other', degree: 1, x: 10, y: 8 }
+    const reach = nodeRadius(1) + 3
+    const pieces = clearOfDots(box, [own, other], own, 3)
+    expect(pieces.length).toBeGreaterThan(0)
+    // No piece comes inside the square the dot and its margin fit in. (A hair's breadth is rounding.)
+    const hair = 1e-9
+    for (const piece of pieces) {
+      const across = Math.min(piece.left + piece.width, other.x! + reach) - Math.max(piece.left, other.x! - reach)
+      const down = Math.min(piece.top + piece.height, other.y! + reach) - Math.max(piece.top, other.y! - reach)
+      expect(across > hair && down > hair).toBe(false)
+    }
+    // And the rest of the name is still there: to the left of the dot, and to the right.
+    expect(pieces.some((piece) => piece.left + piece.width <= other.x! - reach + hair)).toBe(true)
+    expect(pieces.some((piece) => piece.left >= other.x! + reach - hair)).toBe(true)
+  })
+})
+
+describe('moving the view from one fit to the next', () => {
+  const from = { zoom: 1, x: 0, y: 0 }
+  const to = { zoom: 1.8, x: 100, y: -40 }
+
+  it('starts where the view is and ends where it is going', () => {
+    expect(between(from, to, 0)).toEqual(from)
+    expect(between(from, to, 1)).toEqual(to)
+  })
+
+  it('does not go past either end, whatever it is asked for', () => {
+    expect(between(from, to, -0.3)).toEqual(from)
+    expect(between(from, to, 1.7)).toEqual(to)
+  })
+
+  it('covers most of the way early and slows as it arrives', () => {
+    const half = between(from, to, 0.5)
+    expect(half.x).toBeCloseTo(75)
+    expect(half.y).toBeCloseTo(-30)
+    expect(half.zoom).toBeCloseTo(1.6)
+    const late = between(from, to, 0.9)
+    expect(to.x - late.x).toBeLessThan(late.x - half.x)
+  })
+})
+
+describe('a view that is already the fit', () => {
+  const view = { zoom: 1.8, x: 10.4, y: 6.2 }
+
+  // The fit is worked out afresh each time, and comes out a hair off what is shown.
+  it('is the same view to within what can be seen', () => {
+    expect(sameView(view, { zoom: 1.8, x: 10.37, y: 6.24 })).toBe(true)
+    expect(sameView(view, { zoom: 1.8005, x: 10.4, y: 6.2 })).toBe(true)
+  })
+
+  it('is not, once the map would move by a pixel or change size by a hundredth', () => {
+    expect(sameView(view, { zoom: 1.8, x: 11, y: 6.2 })).toBe(false)
+    expect(sameView(view, { zoom: 1.82, x: 10.4, y: 6.2 })).toBe(false)
+  })
+
+  it('goes by pixels, so the same step in the graph counts for more when it is drawn larger', () => {
+    expect(sameView({ zoom: 0.5, x: 0, y: 0 }, { zoom: 0.5, x: 0.8, y: 0 })).toBe(true)
+    expect(sameView({ zoom: 4, x: 0, y: 0 }, { zoom: 4, x: 0.8, y: 0 })).toBe(false)
+  })
+})
+
+describe('the dot a point is on', () => {
+  const at = (id: string, x: number, y: number, degree = 1): Placed => ({ id, name: id, degree, x, y })
+  const helix = at('helix', 0, 0, 9)
+  const delft = at('delft', 100, 0)
+
+  it('is the entity whose dot the point is inside', () => {
+    expect(dotAt({ x: 2, y: -3 }, [helix, delft], 0)).toBe(helix)
+    expect(dotAt({ x: 101, y: 1 }, [helix, delft], 0)).toBe(delft)
+  })
+
+  it('is nobody’s where there is only a name, or nothing', () => {
+    // Just under the dot, where its name is written.
+    expect(dotAt({ x: 0, y: nodeRadius(9) + 8 }, [helix, delft], 3)).toBeUndefined()
+    expect(dotAt({ x: 50, y: 50 }, [helix, delft], 3)).toBeUndefined()
+  })
+
+  it('reaches as far past the dot’s edge as a press on it does', () => {
+    const edge = nodeRadius(1)
+    expect(dotAt({ x: 100 + edge + 2, y: 0 }, [helix, delft], 0)).toBeUndefined()
+    expect(dotAt({ x: 100 + edge + 2, y: 0 }, [helix, delft], 3)).toBe(delft)
+  })
+
+  it('is the one drawn last where two dots overlap, which is the one on top', () => {
+    const under = at('under', 10, 10)
+    const over = at('over', 12, 10)
+    expect(dotAt({ x: 11, y: 10 }, [under, over], 0)).toBe(over)
+  })
+
+  it('is never an entity that has not been placed yet', () => {
+    expect(dotAt({ x: 0, y: 0 }, [{ id: 'new', name: 'new', degree: 1 }], 3)).toBeUndefined()
   })
 })

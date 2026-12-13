@@ -1,20 +1,30 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import ForceGraph2D from 'react-force-graph-2d'
 import { token, useThemed } from '@labs/ui'
 import { degrees, neighbourhood, type Graph } from '../lib/graph'
 import {
   arrange,
+  between,
+  clearOfDots,
+  dotAt,
   frame,
   hold,
   letGo,
   nameAt,
+  nameBox,
+  nameTop,
   nodeRadius,
   sameGround,
+  sameView,
   settingFor,
   settleTicks,
+  type Box,
   type Ground,
   type Placed,
+  type View,
 } from '../lib/layout'
+import { isVisitors, secondClickOn, watchPresses, type Click, type PressWatch } from '../lib/press'
 import { ENTITY_TYPES, type EntityType } from '../lib/validate'
 
 /**
@@ -46,6 +56,15 @@ import { ENTITY_TYPES, type EntityType } from '../lib/validate'
  * when the layout comes to rest and whenever that space changes (the side
  * panel opening, the window being resized), until the visitor zooms or pans.
  * After that the view is theirs, and a button offers to fit it again.
+ *
+ * The library also decides what a press is on, and whether it was a click. It
+ * is strict about both in ways a hand is not, and each is answered here: a
+ * press that barely moves is still a click (`lib/press.ts`), an entity's name
+ * takes a press as its dot does, a press is judged by the picture as it is
+ * and not as it was a moment ago, and the second click of a double click
+ * belongs to the entity the first one was on. It also takes any change of
+ * view while a pointer is down for a drag, so the map is never fitted under a
+ * press (see `fit`).
  */
 
 /** Everything the canvas draws with, resolved from the tokens. */
@@ -126,9 +145,6 @@ const linkEnd = (end: string | SimNode): string => (typeof end === 'string' ? en
  */
 const MERGE_OVERLAP = 4
 
-/** Two clicks inside this window on the same node isolate its neighbourhood. */
-const DOUBLE_CLICK_MS = 320
-
 /** Nothing to lay out yet: what the graph is given until its forces are in place. */
 const NO_DATA = { nodes: [], links: [] }
 
@@ -138,8 +154,34 @@ const FIT_MS = 400
 /** Kept clear at the top of the map while the way out of an isolated neighbourhood is shown there. */
 const UNDER_ISOLATE_EXIT = 48
 
-/** A press that travels less than this is a click, however unsteady the hand. */
-const DRAG_STARTS_AT = 4
+/** How much larger than it is drawn an entity's dot is to a press, in graph units. */
+const DOT_PRESS_MARGIN = 3
+
+/** How far an entity has to have gone from where it was clicked, in pixels, to have moved from under the pointer. */
+const MOVED_FROM_UNDER = 4
+
+/** The type an entity's name is set in: heavier for the selected one. */
+const nameFont = (family: string, size: number, selected: boolean): string =>
+  `${selected ? 600 : 400} ${size}px ${family}`
+
+/**
+ * Fills boxes given in the units the canvas is drawing in, each on whole
+ * pixels. See `clearOfDots` for why that matters on the picture presses are
+ * looked up in.
+ */
+function fillOnPixels(ctx: CanvasRenderingContext2D, boxes: readonly Box[]): void {
+  const to = ctx.getTransform()
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  for (const box of boxes) {
+    const left = Math.round(to.a * box.left + to.e)
+    const top = Math.round(to.d * box.top + to.f)
+    const right = Math.round(to.a * (box.left + box.width) + to.e)
+    const bottom = Math.round(to.d * (box.top + box.height) + to.f)
+    ctx.fillRect(left, top, right - left, bottom - top)
+  }
+  ctx.restore()
+}
 
 /**
  * The map is fitted when the simulation stops, and at these ticks on the way,
@@ -193,9 +235,18 @@ export function GraphView({
   /** The visitor has zoomed or panned since the map was last fitted. */
   const [moved, setMoved] = useState(false)
   const movedRef = useRef(false)
-  /** A pointer is down on the map: where it went down, and whether it has travelled since. */
-  const press = useRef<{ x: number; y: number; dragged: boolean } | null>(null)
-  const lastWheel = useRef(0)
+  /** The presses on the map: whether one is in progress, and whether it has travelled. See `lib/press.ts`. */
+  const presses = useRef<PressWatch | null>(null)
+  /** How many presses there have been. See `paintHitArea`. */
+  const [pressed, setPressed] = useState(0)
+  /** The press in progress began on an entity's dot, so it can carry the entity. See `dotAt`. */
+  const [onDot, setOnDot] = useState(true)
+  /** The frame a fit that is under way is waiting for. */
+  const fitFrame = useRef<number | null>(null)
+  /** A fit was put off or stopped part of the way by a press, and is owed when the pointer is let go. */
+  const fitOwed = useRef(false)
+  /** When the wheel was last turned over the map, and null until it has been. */
+  const lastWheel = useRef<number | null>(null)
 
   // Reduced motion is settled once, at mount: a force layout that re-settles
   // mid-session because the OS preference flipped would be its own animation.
@@ -383,10 +434,11 @@ export function GraphView({
       // Names only where there is room for them; elsewhere they are noise. A
       // name is part of the map and is sized with it, which is what lets the
       // layout leave it exactly the room it takes. See `nameAt`.
-      const fontSize = nameAt(scale, density, node, node.id === selectedNodeId)
+      const selected = node.id === selectedNodeId
+      const fontSize = nameAt(scale, density, node, selected)
       if (fontSize !== null) {
-        const labelY = y + r + (node.id === selectedNodeId ? 6 : 3) / scale
-        ctx.font = `${node.id === selectedNodeId ? 600 : 400} ${fontSize}px ${paint.font}`
+        const labelY = nameTop(node, scale, selected)
+        ctx.font = nameFont(paint.font, fontSize, selected)
         ctx.textAlign = 'center'
         ctx.textBaseline = 'top'
         ctx.lineJoin = 'round'
@@ -401,14 +453,45 @@ export function GraphView({
     [density, highlighted, paint, radius, selectedNodeId],
   )
 
+  // What a press on the map is a press on. The library keeps a second, unseen
+  // picture for that, in which each entity is painted in a colour of its own,
+  // and looks up the colour under the pointer.
   const drawNodeHitArea = useCallback(
-    (node: SimNode, color: string, ctx: CanvasRenderingContext2D) => {
+    (node: SimNode, color: string, ctx: CanvasRenderingContext2D, scale: number) => {
       ctx.fillStyle = color
       ctx.beginPath()
-      ctx.arc(node.x ?? 0, node.y ?? 0, radius(node) + 3, 0, 2 * Math.PI)
+      ctx.arc(node.x ?? 0, node.y ?? 0, radius(node) + DOT_PRESS_MARGIN, 0, 2 * Math.PI)
       ctx.fill()
+
+      // An entity is its dot and its name, and the name is the larger and the
+      // more readable of the two: it takes a press as the dot does. It gives
+      // way where another entity's dot is, which is always that entity's own.
+      //
+      // The name goes on after the dot, and that order matters. The dot's
+      // edge is soft, and a soft edge over the same colour does not come out
+      // as that colour: it is a shade off, which is no entity's. Painted last
+      // and on whole pixels, the name's box covers the part of that edge that
+      // lies inside it. The other way round left a line under every dot on
+      // which a press landed on nothing.
+      const selected = node.id === selectedNodeId
+      const fontSize = nameAt(scale, density, node, selected)
+      if (fontSize !== null) {
+        ctx.font = nameFont(paint.font, fontSize, selected)
+        const box = nameBox(node, fontSize, ctx.measureText(node.name).width, scale, selected)
+        fillOnPixels(ctx, clearOfDots(box, data.nodes, node, DOT_PRESS_MARGIN))
+      }
     },
-    [radius],
+    [data.nodes, density, paint.font, radius, selectedNodeId],
+  )
+
+  // The library repaints that picture at most every 800 ms, so after the map
+  // has moved (a fit, a zoom, the layout settling) a press can be judged by
+  // where things were and land on nothing. It brings the picture up to date at
+  // once when it is handed a new painter for it, so it is handed one at every
+  // press, before the press is looked up.
+  const paintHitArea = useMemo(
+    () => Object.assign((...args: Parameters<typeof drawNodeHitArea>) => drawNodeHitArea(...args), { pressed }),
+    [drawNodeHitArea, pressed],
   )
 
   const linkColor = useCallback(
@@ -457,38 +540,214 @@ export function GraphView({
     [data.nodes, onMergeNodes, radius],
   )
 
-  const lastClick = useRef<{ id: string; at: number } | null>(null)
+  /**
+   * The last click on an entity, and where on the screen the entity was at the
+   * time. `spent` once a second click has followed it: see `isSecondClick`.
+   */
+  const lastClick = useRef<(Click & { entityAt: { x: number; y: number } | null; spent?: true }) | null>(null)
+
+  /** Where an entity is on the screen now, or null when it is not on the map. */
+  const onScreen = useCallback((id: string): { x: number; y: number } | null => {
+    const node = simNodes.current.get(id)
+    const graph = engine.current
+    const canvas = wrapper.current?.querySelector('canvas')?.getBoundingClientRect()
+    if (!graph || !canvas || node?.x === undefined || node.y === undefined) return null
+    const at = graph.graph2ScreenCoords(node.x, node.y) as { x: number; y: number }
+    return { x: canvas.left + at.x, y: canvas.top + at.y }
+  }, [])
+
+  // A double click on an entity shows its neighbourhood alone, and a second
+  // one shows everything again. This says whether a click was the second of
+  // the two, and acts on it if so. `on` is the entity the click is on, if it
+  // is on one, and `gone` says the entity's place on the map has since been
+  // covered. See `secondClickOn` for why the second click is not always on
+  // the entity the first was on.
+  const isSecondClick = useCallback(
+    (event: MouseEvent, on: string | null, gone = false): boolean => {
+      const first = lastClick.current
+      const was = first?.entityAt
+      const is = first ? onScreen(first.id) : null
+      const moved = gone || !was || !is || Math.hypot(is.x - was.x, is.y - was.y) > MOVED_FROM_UNDER
+      const at = performance.now()
+      const id = secondClickOn(first, { at, x: event.clientX, y: event.clientY }, on, moved)
+      if (id === null || !first) return false
+      // A third click in the same place straight after the two is one too
+      // many. It is nobody's: the map has just been drawn again around one
+      // neighbourhood, and whatever the click fell on now was not aimed at.
+      if (first.spent) return true
+      lastClick.current = { ...first, at, entityAt: null, spent: true }
+      onIsolate(isolatedId === id ? null : id)
+      return true
+    },
+    [isolatedId, onIsolate, onScreen],
+  )
 
   const handleNodeClick = useCallback(
-    (node: SimNode) => {
-      const now = Date.now()
-      const previous = lastClick.current
-      lastClick.current = { id: node.id, at: now }
-
-      if (previous && previous.id === node.id && now - previous.at < DOUBLE_CLICK_MS) {
-        lastClick.current = null
-        onIsolate(isolatedId === node.id ? null : node.id)
-        return
+    (node: SimNode, event: MouseEvent) => {
+      if (isSecondClick(event, node.id)) return
+      lastClick.current = {
+        id: node.id,
+        at: performance.now(),
+        x: event.clientX,
+        y: event.clientY,
+        entityAt: onScreen(node.id),
       }
       onSelectEdge(null)
       onSelectNode(node.id)
     },
-    [isolatedId, onIsolate, onSelectEdge, onSelectNode],
+    [isSecondClick, onScreen, onSelectEdge, onSelectNode],
   )
+
+  const handleLinkClick = useCallback(
+    (link: SimLink, event: MouseEvent) => {
+      if (isSecondClick(event, null)) return
+      onSelectNode(null)
+      onSelectEdge(link.id)
+    },
+    [isSecondClick, onSelectEdge, onSelectNode],
+  )
+
+  const handleBackgroundClick = useCallback(
+    (event: MouseEvent) => {
+      if (isSecondClick(event, null)) return
+      onSelectNode(null)
+      onSelectEdge(null)
+      onIsolate(null)
+    },
+    [isSecondClick, onIsolate, onSelectEdge, onSelectNode],
+  )
+
+  // The second click of a double click can land off the map altogether: the
+  // panel the first click opened is where the entity was, and the click would
+  // press whatever control of the panel happens to be under it. It is the
+  // entity's all the same, so it is taken here, before the panel hears of it.
+  // Only where the panel has covered the place the first click was made: a
+  // click on a panel that was already open beside the entity is the panel's.
+  useEffect(() => {
+    const takeSecondClick = (event: MouseEvent) => {
+      const map = wrapper.current
+      const first = lastClick.current
+      if (!map || !first || map.contains(event.target as Node | null)) return
+      const covered = !map.contains(document.elementFromPoint(first.x, first.y))
+      if (!covered || !isSecondClick(event, null, true)) return
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    window.addEventListener('click', takeSecondClick, true)
+    return () => window.removeEventListener('click', takeSecondClick, true)
+  }, [isSecondClick])
+
+  const stopFit = useCallback(() => {
+    if (fitFrame.current !== null) cancelAnimationFrame(fitFrame.current)
+    fitFrame.current = null
+  }, [])
+  useEffect(() => stopFit, [stopFit])
 
   // Fits the map to the space it has. A four-hundred-node layout settles far
   // outside the default viewport, so without this the first thing a real
   // document shows you is empty space.
+  //
+  // The view is moved here (`glide`), a frame at a time, and not by the
+  // library's own animation, because the library takes any change of view while a pointer is
+  // down for that pointer dragging the map, and a drag is never a click: a
+  // press on empty space or on a relation during a fit did nothing at all, and
+  // a pan begun during one was undone by it. Its animation cannot be stopped
+  // once started. This one stops the moment a pointer goes down, does not
+  // start while one is down, and is finished when the pointer is let go. And
+  // when the map is already where the fit would put it, which is often, the
+  // view is not touched: half a second of moving it nowhere was half a second
+  // of lost presses, on a map that was standing still.
+  const glide = useCallback(
+    (to: View) => {
+      const graph = engine.current
+      if (!graph) return
+      stopFit()
+      const show = (view: View) => {
+        graph.centerAt(view.x, view.y)
+        graph.zoom(view.zoom)
+      }
+      const middle = graph.centerAt() as { x: number; y: number } | null
+      const zoom = graph.zoom() as number | null
+      const from: View | null = middle && zoom ? { zoom, x: middle.x, y: middle.y } : null
+      if (from && sameView(from, to)) return
+      if (!from || stillLayout) {
+        show(to)
+        return
+      }
+      const started = performance.now()
+      const step = (now: number) => {
+        const t = (now - started) / FIT_MS
+        show(between(from, to, t))
+        fitFrame.current = t < 1 ? requestAnimationFrame(step) : null
+      }
+      fitFrame.current = requestAnimationFrame(step)
+    },
+    [stillLayout, stopFit],
+  )
+
   const fit = useCallback(() => {
-    const graph = engine.current
-    const view = frame(data.nodes, size, density, isolatedId ? { top: UNDER_ISOLATE_EXIT } : {})
-    if (!graph || !view) return
-    const ms = stillLayout ? 0 : FIT_MS
+    const to = frame(data.nodes, size, density, isolatedId ? { top: UNDER_ISOLATE_EXIT } : {})
+    if (!engine.current || !to) return
+    if (presses.current?.press) {
+      fitOwed.current = true
+      return
+    }
     movedRef.current = false
     setMoved(false)
-    graph.centerAt(view.x, view.y, ms)
-    graph.zoom(view.zoom, ms)
-  }, [data.nodes, density, isolatedId, size, stillLayout])
+    glide(to)
+  }, [data.nodes, density, glide, isolatedId, size])
+
+  /** The fit and the entities as they are now, for what outlives a render: a press can begin under one and end under another. */
+  const latestFit = useRef(fit)
+  const shown = useRef(data.nodes)
+  useEffect(() => {
+    latestFit.current = fit
+    shown.current = data.nodes
+  })
+
+  // Presses on the map are watched from the start, so that one which barely
+  // moves is still a click (see `lib/press.ts`), and so that each is judged by
+  // the picture as it is (see `paintHitArea`): the count is taken, and the map
+  // drawn again with it, before the press goes any further.
+  useEffect(() => {
+    const map = wrapper.current
+    if (!map) return
+    const watch = watchPresses(
+      map,
+      window,
+      (press) => {
+        // The map does not move under a press. See `fit`.
+        if (fitFrame.current !== null) {
+          stopFit()
+          fitOwed.current = true
+        }
+        // Whether this press can pick an entity up is settled now, before the
+        // library is asked what it is on: only if it began on a dot.
+        const graph = engine.current
+        const canvas = map.querySelector('canvas')?.getBoundingClientRect()
+        const where = canvas && graph?.screen2GraphCoords?.(press.x - canvas.left, press.y - canvas.top)
+        const dot = !where || dotAt(where, shown.current, DOT_PRESS_MARGIN) !== undefined
+        flushSync(() => {
+          setPressed((n) => n + 1)
+          setOnDot(dot)
+        })
+      },
+      () => {
+        if (!fitOwed.current) return
+        fitOwed.current = false
+        // On the next frame, by when the library has dealt with the press: it
+        // decides what was clicked on the frame after the pointer is let go.
+        requestAnimationFrame(() => {
+          if (!movedRef.current && !carrying.current) latestFit.current()
+        })
+      },
+    )
+    presses.current = watch
+    return () => {
+      watch.stop()
+      presses.current = null
+    }
+  }, [stopFit])
 
   // The library reports every change of zoom and does not say whose it was:
   // the visitor's, a fit, or its own adjustment when the canvas changes size
@@ -496,32 +755,21 @@ export function GraphView({
   // visitor's hand is watched directly. A change of zoom is theirs when it comes
   // while they are dragging on the map or just after they turned the wheel over
   // it, and from then on so is the view.
-  useEffect(() => {
-    const release = () => {
-      press.current = null
-    }
-    window.addEventListener('pointerup', release)
-    window.addEventListener('pointercancel', release)
-    return () => {
-      window.removeEventListener('pointerup', release)
-      window.removeEventListener('pointercancel', release)
-    }
-  }, [])
-  const notePress = useCallback((event: { clientX: number; clientY: number }) => {
-    press.current = { x: event.clientX, y: event.clientY, dragged: false }
-  }, [])
-  const noteTravel = useCallback((event: { clientX: number; clientY: number }) => {
-    const held = press.current
-    if (held && Math.hypot(event.clientX - held.x, event.clientY - held.y) > DRAG_STARTS_AT) held.dragged = true
-  }, [])
-  const noteWheel = useCallback(() => {
-    lastWheel.current = performance.now()
-  }, [])
+  const noteWheel = useCallback(
+    (event: { deltaY: number }) => {
+      // A sideways turn changes nothing on the map, and is nothing to it.
+      if (event.deltaY === 0) return
+      lastWheel.current = performance.now()
+      // The wheel is the visitor taking the view over: a fit under way gives it up.
+      stopFit()
+      fitOwed.current = false
+    },
+    [stopFit],
+  )
   const handleZoom = useCallback(() => {
     // Carrying an entity is not moving the view.
     if (movedRef.current || carrying.current) return
-    const theirs = press.current?.dragged === true || performance.now() - lastWheel.current < 250
-    if (!theirs) return
+    if (!isVisitors(presses.current?.press ?? null, lastWheel.current, performance.now())) return
     movedRef.current = true
     // Not set here and now: the library can report a zoom while it renders.
     queueMicrotask(() => setMoved(movedRef.current))
@@ -573,7 +821,8 @@ export function GraphView({
       const down = Math.abs(selected.y - middle.y) * zoom
       const wasInView = across <= from.width / 2 - EDGE && down <= from.height / 2 - EDGE
       const isInView = across <= size.width / 2 - EDGE && down <= size.height / 2 - EDGE
-      if (wasInView && !isInView) graph.centerAt(selected.x, selected.y, stillLayout ? 0 : FIT_MS)
+      // Not under a press: see `fit`.
+      if (wasInView && !isInView && !presses.current?.press) glide({ zoom, x: selected.x, y: selected.y })
     }
   })
   /** The size the canvas had before the change that is being waited out. */
@@ -596,13 +845,7 @@ export function GraphView({
   const filtered = empty && graph.nodes.length > 0
 
   return (
-    <div
-      ref={wrapper}
-      className="graph-canvas"
-      onPointerDownCapture={notePress}
-      onPointerMoveCapture={noteTravel}
-      onWheelCapture={noteWheel}
-    >
+    <div ref={wrapper} className="graph-canvas" onWheelCapture={noteWheel}>
       <ForceGraph2D
         ref={engine}
         width={size.width}
@@ -613,7 +856,7 @@ export function GraphView({
         nodeLabel={(n: SimNode) => `${n.name} · ${n.type}`}
         linkLabel={(l: SimLink) => `${l.relation} (${l.weight})`}
         nodeCanvasObject={drawNode}
-        nodePointerAreaPaint={drawNodeHitArea}
+        nodePointerAreaPaint={paintHitArea}
         linkColor={linkColor}
         linkWidth={(l: SimLink) => (l.id === selectedEdgeId ? 2.5 : 0.6 + Math.log2(l.weight + 1))}
         linkDirectionalArrowLength={4}
@@ -636,15 +879,9 @@ export function GraphView({
         onNodeHover={(n: SimNode | null) => setHoveredId(n?.id ?? null)}
         onNodeClick={handleNodeClick}
         onNodeRightClick={(n: SimNode) => onIsolate(isolatedId === n.id ? null : n.id)}
-        onLinkClick={(l: SimLink) => {
-          onSelectNode(null)
-          onSelectEdge(l.id)
-        }}
-        onBackgroundClick={() => {
-          onSelectNode(null)
-          onSelectEdge(null)
-          onIsolate(null)
-        }}
+        onLinkClick={handleLinkClick}
+        onBackgroundClick={handleBackgroundClick}
+        enableNodeDrag={onDot}
         onNodeDrag={handleNodeDrag}
         onNodeDragEnd={handleNodeDragEnd}
       />
