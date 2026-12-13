@@ -60,9 +60,46 @@ Resolved by reading `prebuiltAppConfig.model_list` out of the published package.
 - Same model family for both tiers on purpose: one chat template, one tokenizer, one set of
   behaviours to reason about when a visitor switches tier.
 
+### Abliterated models
+
+Two more models are offered under the standard ones, in a group of their own. An abliterated model
+is an open model with its refusals removed: the direction in its activations that carries a refusal
+is found and projected out of the weights, and what is left answers what the original declines. It
+is no better informed, and nothing checks what it says. The picker says so before either is chosen,
+and neither is ever preselected or recommended.
+
+| Tier                | Model id                             | Download | `vram_required_MB` | Context |
+| ------------------- | ------------------------------------ | -------- | ------------------ | ------- |
+| `small-abliterated` | `Qwen3-0.6B-abliterated-q4f32_1-MLC` | 0.35 GB  | 1924.98            | 4096    |
+| `mid-abliterated`   | `Qwen3-1.7B-abliterated-q4f32_1-MLC` | 0.98 GB  | 2635.44            | 4096    |
+
+- **Whose they are.** The abliterations are [mlabonne](https://huggingface.co/mlabonne)'s
+  (`Qwen3-0.6B-abliterated`, `Qwen3-1.7B-abliterated`). The browser builds are the
+  [TC-Mini](https://huggingface.co/truthcoder/TC-Mini) project's, Apache-2.0. Nothing here was
+  converted or re-hosted by this repository.
+- **Not in WebLLM's list.** WebLLM is given its own list with these two after it
+  (`lib/builds.ts`). Each is the weights from TC-Mini, run by the library WebLLM ships for the
+  model they were made from (`Qwen3-0.6B-q4f32_1-MLC`, `Qwen3-1.7B-q4f32_1-MLC`), whose record
+  also supplies the context window and the memory figure. `lib/builds.test.ts` holds both to the
+  list of the WebLLM that is installed.
+- **Pinned to a commit.** The weights are read at commit `edeedc5` of the repository, not at
+  `main`: a repository can be changed by its owner, a commit cannot. If the repository is ever
+  deleted, these two stop downloading and the standard models are unaffected.
+- **Qwen3, not Llama 3.2.** There is no abliterated Llama 3.2 published as a 32-bit build, and the
+  rule above (no `shader-f16`) matters more than keeping one family. The cost is a second chat
+  template and tokenizer, which WebLLM reads from each build's own configuration.
+- **It is asked not to think aloud.** Qwen3 writes out its reasoning before it answers unless told
+  not to. The worker sends `enable_thinking: false` for these two, so a reply starts at once.
+  WebLLM does that by writing an empty `<think></think>` pair at the front of the reply, which
+  then streams back as its first piece, so the worker takes it off again (`lib/thinking.ts`)
+  before anything is shown.
+- **Download figures** are the bytes WebLLM fetches (configuration, tokenizer, tensor index and
+  shards, summed from the repository's file listing at that commit).
+
 ### Weights come from the HuggingFace CDN, never self-hosted
 
-WebLLM's default `prebuiltAppConfig` behaviour is correct here and is deliberately left alone.
+WebLLM's default `prebuiltAppConfig` behaviour is correct here and is deliberately left alone: the
+abliterated builds are added to its list, and nothing in it is replaced.
 Cloudflare Pages caps individual files at 25 MiB, so bundling multi-gigabyte weights is impossible
 regardless of intent — and self-serving them would be worse: fifty downloads of the mid tier is
 90 GB of transfer. The Workbox precache glob is an allowlist of shell assets
@@ -168,6 +205,8 @@ src/
   sw-register.ts        scope-locked registration            (sw-register.test.ts)
   lib/hardware.ts       WebGPU, memory and free-space checks (hardware.test.ts)
   lib/tiers.ts          pinned builds, sizes, tier memory    (tiers.test.ts)
+  lib/builds.ts         the builds WebLLM does not list      (builds.test.ts, against the installed WebLLM)
+  lib/thinking.ts       a reply without its thinking tags    (thinking.test.ts)
   lib/history.ts        IndexedDB, export, wipe              (history.test.ts)
   lib/offline.ts        offline-verified tracker             (offline.test.ts)
   lib/persist.ts        persistent storage + engine lock     (persist.test.ts)
