@@ -2,9 +2,11 @@
 import {
   CreateMLCEngine,
   hasModelInCache,
+  prebuiltAppConfig,
   type MLCEngineInterface,
   type InitProgressReport,
 } from '@mlc-ai/web-llm'
+import { withOwnBuilds } from '../lib/builds'
 import {
   describeEngineError,
   isFatal,
@@ -13,14 +15,23 @@ import {
   type EngineEvent,
   type WorkerCommand,
 } from '../lib/engine-protocol'
+import { withoutThinking } from '../lib/thinking'
+import { TIERS } from '../lib/tiers'
 
 /**
  * The WebLLM engine, kept off the UI thread.
  *
- * Weights are fetched by WebLLM from the HuggingFace CDN using its default
- * `prebuiltAppConfig`. That default is deliberately left alone — see
- * ../lib/tiers.ts for why self-hosting is neither possible nor desirable.
+ * Weights are fetched by WebLLM from the HuggingFace CDN. See ../lib/tiers.ts
+ * for why self-hosting is neither possible nor desirable.
  */
+
+/**
+ * The models WebLLM is asked about: its own list, left as it is, and the
+ * builds it does not list after it (see ../lib/builds.ts). Every question to
+ * WebLLM about a model goes with this list, or a build of ours is a model it
+ * has never heard of.
+ */
+const appConfig = withOwnBuilds(prebuiltAppConfig, TIERS)
 
 let engine: MLCEngineInterface | null = null
 let loadedModelId: string | null = null
@@ -46,7 +57,7 @@ async function probe(modelIds: string[]): Promise<void> {
   const cached: string[] = []
   for (const modelId of modelIds) {
     try {
-      if (await hasModelInCache(modelId)) cached.push(modelId)
+      if (await hasModelInCache(modelId, appConfig)) cached.push(modelId)
     } catch {
       // A missing or half-written cache manifest throws. Absent, then.
     }
@@ -75,6 +86,7 @@ async function load(modelId: string): Promise<void> {
     }
 
     engine = await CreateMLCEngine(modelId, {
+      appConfig,
       initProgressCallback: (report: InitProgressReport) => {
         // WebLLM restarts its 0..1 fraction for each stage of the load, so the
         // sentence is parsed into a named stage rather than driving one bar.
@@ -141,12 +153,18 @@ async function generate(
   // The engine this reply started on: `unload` can clear the module's own
   // reference while the loop below is still reading.
   const running = engine
+  // Qwen3 writes out its reasoning first unless it is asked not to (see
+  // `thinksAloud`). It is asked not to, and what WebLLM puts at the front of
+  // the reply to make it so is taken off again before anything is shown.
+  const straightAway = TIERS.some((tier) => tier.modelId === loadedModelId && tier.thinksAloud)
+  const reply = straightAway ? withoutThinking() : null
 
   try {
     const stream = await running.chat.completions.create({
       messages: kept as never,
       stream: true,
       ...(maxTokens ? { max_tokens: maxTokens } : {}),
+      ...(straightAway ? { extra_body: { enable_thinking: false } } : {}),
     })
 
     for await (const chunk of stream) {
@@ -167,9 +185,15 @@ async function generate(
         void running.interruptGenerate()
         continue
       }
-      const text = chunk.choices[0]?.delta?.content
+      const piece = chunk.choices[0]?.delta?.content
+      const text = piece && reply ? reply.push(piece) : piece
       if (text) post({ type: 'token', text })
     }
+
+    // Whatever was held back while it was not yet clear how the reply began.
+    // Not after a Stop: nothing more is shown once it has been pressed.
+    const held = signal.aborted ? '' : reply?.end()
+    if (held) post({ type: 'token', text: held })
 
     post({ type: 'done' })
   } catch (error) {

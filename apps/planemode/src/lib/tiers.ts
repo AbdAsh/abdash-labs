@@ -14,9 +14,28 @@
  * Weights stream from the HuggingFace CDN into WebLLM's own cache. They are
  * never self-hosted: Cloudflare Pages caps files at 25 MiB, and serving 1.8 GB
  * of weights fifty times would be 90 GB of transfer for no benefit.
+ *
+ * The abliterated models are not in WebLLM's list. Each is the weights of a
+ * model WebLLM does list, changed by someone else and published by a third
+ * party, so each says where its weights are (`build.weights`) and which of
+ * WebLLM's models they were made from (`build.madeFrom`): the compiled library
+ * for that model runs them, and lib/builds.ts puts the two together. They are
+ * Qwen3 because that is the family there are 32-bit builds of.
  */
 
-export type TierId = 'small' | 'mid'
+export type TierId = 'small' | 'mid' | 'small-abliterated' | 'mid-abliterated'
+
+/** A build that WebLLM does not list. */
+export interface OwnBuild {
+  /**
+   * The folder the weights are in, at one commit of their repository. `main`
+   * would be whatever the repository's owner last pushed; a commit is the
+   * files that were checked, for as long as the repository exists.
+   */
+  weights: string
+  /** The model in WebLLM's list that these weights are a changed copy of. */
+  madeFrom: string
+}
 
 export interface ModelTier {
   id: TierId
@@ -30,7 +49,24 @@ export interface ModelTier {
   /** The HuggingFace repo the weights stream from. */
   weightsUrl: string
   blurb: string
+  /** Set for a build that WebLLM does not list. */
+  build?: OwnBuild
+  /**
+   * The refusals have been taken out of the weights ("abliteration": the
+   * direction in the model's activations that carries a refusal is found and
+   * projected away). The model answers what it was trained to decline.
+   */
+  abliterated?: true
+  /**
+   * The model writes out its reasoning before it answers unless it is asked
+   * not to, and it is asked not to: a small model in a chat box is slower for
+   * it and the reasoning would be shown as part of the reply.
+   */
+  thinksAloud?: true
 }
+
+/** The commit of `truthcoder/TC-Mini` the abliterated weights are read at. */
+const TC_MINI = 'https://huggingface.co/truthcoder/TC-Mini/resolve/edeedc5ec7ed16dd57a062af77cf433981392463'
 
 export const TIERS: ModelTier[] = [
   {
@@ -52,6 +88,42 @@ export const TIERS: ModelTier[] = [
     contextWindow: 4096,
     weightsUrl: 'https://huggingface.co/mlc-ai/Llama-3.2-3B-Instruct-q4f32_1-MLC',
     blurb: 'Noticeably better answers. Wants 8 GB of memory and a capable GPU.',
+  },
+  {
+    id: 'small-abliterated',
+    modelId: 'Qwen3-0.6B-abliterated-q4f32_1-MLC',
+    label: 'Small, abliterated — Qwen3 0.6B (q4f32)',
+    approxBytes: 346_926_407,
+    vramRequiredMB: 1924.98,
+    contextWindow: 4096,
+    weightsUrl: 'https://huggingface.co/truthcoder/TC-Mini',
+    blurb:
+      'Qwen3 0.6B with its refusals removed by mlabonne, packed for the browser by TC-Mini. ' +
+      'The smallest download here. Quick, and easily wrong.',
+    build: {
+      weights: `${TC_MINI}/release/r1-2026-09-20-mobile/qwen3-0.6B-abl-q4f32_1/`,
+      madeFrom: 'Qwen3-0.6B-q4f32_1-MLC',
+    },
+    abliterated: true,
+    thinksAloud: true,
+  },
+  {
+    id: 'mid-abliterated',
+    modelId: 'Qwen3-1.7B-abliterated-q4f32_1-MLC',
+    label: 'Mid, abliterated — Qwen3 1.7B (q4f32)',
+    approxBytes: 979_560_599,
+    vramRequiredMB: 2635.44,
+    contextWindow: 4096,
+    weightsUrl: 'https://huggingface.co/truthcoder/TC-Mini',
+    blurb:
+      'Qwen3 1.7B with its refusals removed by mlabonne, packed for the browser by TC-Mini. ' +
+      'The better of the two at holding a conversation.',
+    build: {
+      weights: `${TC_MINI}/release/r1-2026-09-20-mid/qwen3-1.7B-abl-q4f32_1/`,
+      madeFrom: 'Qwen3-1.7B-q4f32_1-MLC',
+    },
+    abliterated: true,
+    thinksAloud: true,
   },
 ]
 

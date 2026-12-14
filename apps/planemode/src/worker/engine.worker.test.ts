@@ -41,11 +41,17 @@ function standInEngine() {
     lockHeld: () => held,
     chat: {
       completions: {
-        async create(request: { max_tokens?: number }) {
+        async create(request: { max_tokens?: number; extra_body?: { enable_thinking?: boolean } }) {
+          library.requests.push(request)
           await acquire()
           interrupted = false
           const length = request.max_tokens ?? 30
           return (async function* () {
+            // Asked not to think, WebLLM writes an empty pair of thinking tags
+            // into the reply itself, and they are the first thing it streams.
+            if (request.extra_body?.enable_thinking === false) {
+              yield { choices: [{ delta: { content: '<think>\n\n</think>\n\n' } }] }
+            }
             for (let i = 0; i < length && !interrupted; i += 1) {
               await tick()
               yield { choices: [{ delta: { content: `w${i} ` } }] }
@@ -64,15 +70,35 @@ function standInEngine() {
   }
 }
 
-const library = vi.hoisted(() => ({ engine: null as unknown }))
+const library = vi.hoisted(() => ({
+  engine: null as unknown,
+  /** What the worker asked the library for, in order. */
+  loads: [] as Array<{ modelId: string; models: Array<{ model_id: string; model: string; model_lib: string }> }>,
+  probes: [] as Array<{ modelId: string; models: string[] }>,
+  requests: [] as Array<Record<string, unknown>>,
+}))
+
+/** The two models of WebLLM's own that the abliterated builds are made from, as its list has them. */
+const WEBLLM_LIST = [
+  { model: 'https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f32_1-MLC', model_id: 'Llama-3.2-1B-Instruct-q4f32_1-MLC', model_lib: 'llama-1b.wasm' },
+  { model: 'https://huggingface.co/mlc-ai/Qwen3-0.6B-q4f32_1-MLC', model_id: 'Qwen3-0.6B-q4f32_1-MLC', model_lib: 'qwen3-0.6b.wasm' },
+  { model: 'https://huggingface.co/mlc-ai/Qwen3-1.7B-q4f32_1-MLC', model_id: 'Qwen3-1.7B-q4f32_1-MLC', model_lib: 'qwen3-1.7b.wasm' },
+]
 
 vi.mock('@mlc-ai/web-llm', () => ({
-  hasModelInCache: async () => true,
-  CreateMLCEngine: async () => library.engine,
+  prebuiltAppConfig: { model_list: WEBLLM_LIST },
+  hasModelInCache: async (modelId: string, appConfig?: { model_list: Array<{ model_id: string }> }) => {
+    library.probes.push({ modelId, models: (appConfig?.model_list ?? []).map((record) => record.model_id) })
+    return true
+  },
+  CreateMLCEngine: async (modelId: string, options?: { appConfig?: { model_list: (typeof library.loads)[number]['models'] } }) => {
+    library.loads.push({ modelId, models: options?.appConfig?.model_list ?? [] })
+    return library.engine
+  },
 }))
 
 /** The worker module, loaded into a stand-in for the worker's global scope. */
-async function startWorker() {
+async function startWorker(modelId = 'stand-in') {
   const events: EngineEvent[] = []
   const waiters: Array<{ type: EngineEvent['type']; resolve: (event: EngineEvent) => void }> = []
   const scope = {
@@ -95,7 +121,7 @@ async function startWorker() {
   const tokens = () => events.filter((event) => event.type === 'token').length
 
   const ready = until('ready')
-  send({ type: 'load', modelId: 'stand-in' })
+  send({ type: 'load', modelId })
   expect(await ready).toEqual({ type: 'ready' })
 
   return { events, send, until, tokens }
@@ -173,5 +199,78 @@ describe('the engine worker, around Stop', () => {
     expect(await done).toEqual({ type: 'done' })
     expect(worker.tokens()).toBe(0)
     expect(engine.lockHeld()).toBe(false)
+  })
+})
+
+/**
+ * The abliterated models are not in WebLLM's list: the worker has to put them
+ * there, with the library of the model each was made from, every time it asks
+ * WebLLM about a model. Asked without them, WebLLM answers that there is no
+ * such model, which a visitor would meet as a download that fails at once.
+ */
+describe('the engine worker and the models WebLLM does not list', () => {
+  const ABLITERATED = 'Qwen3-0.6B-abliterated-q4f32_1-MLC'
+
+  beforeEach(() => {
+    vi.resetModules()
+    library.engine = standInEngine()
+    library.loads.length = 0
+    library.probes.length = 0
+    library.requests.length = 0
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('loads one by a list that has it, with the library of the model it was made from', async () => {
+    await startWorker(ABLITERATED)
+
+    expect(library.loads).toHaveLength(1)
+    const record = library.loads[0]!.models.find((model) => model.model_id === ABLITERATED)
+    expect(record?.model).toMatch(/^https:\/\/huggingface\.co\/truthcoder\/TC-Mini\/resolve\/[0-9a-f]{40}\//)
+    expect(record?.model_lib).toBe('qwen3-0.6b.wasm')
+  })
+
+  it('loads a standard model by the same list, which still has every model of WebLLM’s', async () => {
+    await startWorker('Llama-3.2-1B-Instruct-q4f32_1-MLC')
+
+    const ids = library.loads[0]!.models.map((model) => model.model_id)
+    for (const model of WEBLLM_LIST) expect(ids).toContain(model.model_id)
+  })
+
+  it('looks for one on disk by that list too', async () => {
+    const worker = await startWorker()
+
+    const answered = worker.until('cached')
+    worker.send({ type: 'probe', modelIds: [ABLITERATED] })
+    expect(await answered).toEqual({ type: 'cached', modelIds: [ABLITERATED] })
+    expect(library.probes.at(-1)).toMatchObject({ modelId: ABLITERATED })
+    expect(library.probes.at(-1)!.models).toContain(ABLITERATED)
+  })
+
+  it('asks a model that thinks aloud to answer straight away', async () => {
+    const worker = await startWorker(ABLITERATED)
+
+    const done = worker.until('done')
+    worker.send(ask('one', 3))
+    expect(await done).toEqual({ type: 'done' })
+    expect(library.requests.at(-1)).toMatchObject({ extra_body: { enable_thinking: false } })
+  })
+
+  it('shows the answer of such a model, and not the tags WebLLM opens it with', async () => {
+    const worker = await startWorker(ABLITERATED)
+
+    const done = worker.until('done')
+    worker.send(ask('one', 3))
+    expect(await done).toEqual({ type: 'done' })
+    const shown = worker.events.flatMap((event) => (event.type === 'token' ? [event.text] : [])).join('')
+    expect(shown).toBe('w0 w1 w2 ')
+  })
+
+  it('asks nothing of the kind of a model that does not', async () => {
+    const worker = await startWorker('Llama-3.2-1B-Instruct-q4f32_1-MLC')
+
+    const done = worker.until('done')
+    worker.send(ask('one', 3))
+    expect(await done).toEqual({ type: 'done' })
+    expect(library.requests.at(-1)).not.toHaveProperty('extra_body')
   })
 })

@@ -30,14 +30,64 @@ describe('TIERS', () => {
     for (const tier of TIERS) expect(tier.weightsUrl).not.toMatch(/abdash|labs\./)
   })
 
-  it('defaults to the smaller tier, because a failed download beats a smaller model', () => {
+  it('defaults to the smaller standard tier, because a failed download beats a smaller model', () => {
     expect(DEFAULT_TIER_ID).toBe('small')
     const small = tierById('small')
-    for (const tier of TIERS) expect(small.approxBytes).toBeLessThanOrEqual(tier.approxBytes)
+    for (const tier of TIERS.filter((t) => !t.abliterated)) {
+      expect(small.approxBytes).toBeLessThanOrEqual(tier.approxBytes)
+    }
+  })
+
+  // One of them is the smallest download there is. It is still something a
+  // visitor chooses, not something they are handed.
+  it('never defaults to an abliterated model, however small', () => {
+    expect(tierById(DEFAULT_TIER_ID).abliterated).toBeUndefined()
   })
 
   it('throws on an unknown tier rather than silently picking one', () => {
     expect(() => tierById('huge' as never)).toThrow(/Unknown model tier/)
+  })
+})
+
+describe('the abliterated models', () => {
+  const abliterated = TIERS.filter((tier) => tier.abliterated)
+  const standard = TIERS.filter((tier) => !tier.abliterated)
+
+  it('come after the standard ones, which are still the first two a visitor is shown', () => {
+    expect(abliterated.length).toBeGreaterThan(0)
+    expect(TIERS.slice(0, standard.length)).toEqual(standard)
+    expect(standard.map((tier) => tier.id)).toEqual(['small', 'mid'])
+  })
+
+  it('each have an id of their own', () => {
+    expect(new Set(TIERS.map((tier) => tier.id)).size).toBe(TIERS.length)
+    expect(new Set(TIERS.map((tier) => tier.modelId)).size).toBe(TIERS.length)
+  })
+
+  // A repository can be changed by whoever owns it. A commit cannot.
+  it('take their weights from one commit of a repository, so that they cannot change under a visitor', () => {
+    for (const tier of abliterated) {
+      expect(tier.build?.weights).toMatch(/^https:\/\/huggingface\.co\/[^/]+\/[^/]+\/resolve\/[0-9a-f]{40}\/(.+\/)?$/)
+    }
+  })
+
+  it('are 32-bit builds like the rest, so that none of them asks the GPU for more than the others do', () => {
+    for (const tier of TIERS) expect(tier.modelId).toMatch(/q4f32_1/)
+  })
+
+  it('say whose work they are', () => {
+    for (const tier of abliterated) expect(tier.blurb).toMatch(/mlabonne/)
+  })
+
+  it('are remembered like any other, so that a return visit opens the one that was chosen', () => {
+    const memory = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => memory.get(key) ?? null,
+      setItem: (key: string, value: string) => void memory.set(key, value),
+      removeItem: (key: string) => void memory.delete(key),
+    })
+    rememberTier(abliterated[0]!.id)
+    expect(rememberedTier()).toBe(abliterated[0]!.id)
   })
 })
 
