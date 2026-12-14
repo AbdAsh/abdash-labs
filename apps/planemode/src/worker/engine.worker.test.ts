@@ -98,7 +98,7 @@ vi.mock('@mlc-ai/web-llm', () => ({
 }))
 
 /** The worker module, loaded into a stand-in for the worker's global scope. */
-async function startWorker(modelId = 'stand-in') {
+async function startWorker(modelId = 'stand-in', build?: { modelId: string; weights: string; madeFrom: string }) {
   const events: EngineEvent[] = []
   const waiters: Array<{ type: EngineEvent['type']; resolve: (event: EngineEvent) => void }> = []
   const scope = {
@@ -121,7 +121,7 @@ async function startWorker(modelId = 'stand-in') {
   const tokens = () => events.filter((event) => event.type === 'token').length
 
   const ready = until('ready')
-  send({ type: 'load', modelId })
+  send({ type: 'load', modelId, ...(build ? { build } : {}) })
   expect(await ready).toEqual({ type: 'ready' })
 
   return { events, send, until, tokens }
@@ -267,6 +267,64 @@ describe('the engine worker and the models WebLLM does not list', () => {
 
   it('asks nothing of the kind of a model that does not', async () => {
     const worker = await startWorker('Llama-3.2-1B-Instruct-q4f32_1-MLC')
+
+    const done = worker.until('done')
+    worker.send(ask('one', 3))
+    expect(await done).toEqual({ type: 'done' })
+    expect(library.requests.at(-1)).not.toHaveProperty('extra_body')
+  })
+})
+
+/**
+ * A model from an address the visitor gave. The page remembers it and the
+ * worker cannot read what the page remembers, so the worker is told of it with
+ * each question it is asked about it.
+ */
+describe('the engine worker and a model from an address', () => {
+  const CUSTOM = {
+    modelId: 'hf:someone/Thing-MLC@0123456789abcdef0123456789abcdef01234567',
+    weights: 'https://huggingface.co/someone/Thing-MLC/resolve/0123456789abcdef0123456789abcdef01234567/',
+    madeFrom: 'Qwen3-1.7B-q4f32_1-MLC',
+  }
+
+  beforeEach(() => {
+    vi.resetModules()
+    library.engine = standInEngine()
+    library.loads.length = 0
+    library.probes.length = 0
+    library.requests.length = 0
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('loads it by a list that has it, with the library of the model it is made from', async () => {
+    await startWorker(CUSTOM.modelId, CUSTOM)
+
+    const record = library.loads[0]!.models.find((model) => model.model_id === CUSTOM.modelId)
+    expect(record?.model).toBe(CUSTOM.weights)
+    expect(record?.model_lib).toBe('qwen3-1.7b.wasm')
+  })
+
+  it('looks for it on disk by that list too', async () => {
+    const worker = await startWorker()
+
+    const answered = worker.until('cached')
+    worker.send({ type: 'probe', modelIds: [CUSTOM.modelId], builds: [CUSTOM] })
+    expect(await answered).toEqual({ type: 'cached', modelIds: [CUSTOM.modelId] })
+    expect(library.probes.at(-1)!.models).toContain(CUSTOM.modelId)
+  })
+
+  it('asks it not to think aloud when it is made from a model that does', async () => {
+    const worker = await startWorker(CUSTOM.modelId, CUSTOM)
+
+    const done = worker.until('done')
+    worker.send(ask('one', 3))
+    expect(await done).toEqual({ type: 'done' })
+    expect(library.requests.at(-1)).toMatchObject({ extra_body: { enable_thinking: false } })
+  })
+
+  it('does not ask that of one made from a model that does not', async () => {
+    const llama = { ...CUSTOM, madeFrom: 'Llama-3.2-1B-Instruct-q4f32_1-MLC' }
+    const worker = await startWorker(llama.modelId, llama)
 
     const done = worker.until('done')
     worker.send(ask('one', 3))

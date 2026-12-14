@@ -1,0 +1,1315 @@
+{
+ "webllm": "0.2.84",
+ "models": [
+  {
+   "id": "DeepSeek-R1-Distill-Llama-8B-q4f16_1-MLC",
+   "repo": "mlc-ai/DeepSeek-R1-Distill-Llama-8B-q4f16_1-MLC",
+   "bytes": 4526639750,
+   "vramMB": 5001,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "a542eb7dcbc92303"
+  },
+  {
+   "id": "DeepSeek-R1-Distill-Llama-8B-q4f32_1-MLC",
+   "repo": "mlc-ai/DeepSeek-R1-Distill-Llama-8B-q4f32_1-MLC",
+   "bytes": 4526639750,
+   "vramMB": 6101.01,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f32_1",
+   "fits": "0cc555e9da8eb474"
+  },
+  {
+   "id": "DeepSeek-R1-Distill-Qwen-7B-q4f16_1-MLC",
+   "repo": "mlc-ai/DeepSeek-R1-Distill-Qwen-7B-q4f16_1-MLC",
+   "bytes": 4291435386,
+   "vramMB": 5106.67,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "c5f58ac94a114ace"
+  },
+  {
+   "id": "DeepSeek-R1-Distill-Qwen-7B-q4f32_1-MLC",
+   "repo": "mlc-ai/DeepSeek-R1-Distill-Qwen-7B-q4f32_1-MLC",
+   "bytes": 4291435387,
+   "vramMB": 5900.09,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f32_1",
+   "fits": "5542821500dd9ec4"
+  },
+  {
+   "id": "gemma-2-2b-it-q4f16_1-MLC",
+   "repo": "mlc-ai/gemma-2-2b-it-q4f16_1-MLC",
+   "bytes": 1488571178,
+   "vramMB": 1895.3,
+   "contextWindow": 4096,
+   "kind": "gemma2",
+   "quantization": "q4f16_1",
+   "fits": "2695e4d1a6377b02"
+  },
+  {
+   "id": "gemma-2-2b-it-q4f32_1-MLC",
+   "repo": "mlc-ai/gemma-2-2b-it-q4f32_1-MLC",
+   "bytes": 1488571178,
+   "vramMB": 2508.75,
+   "contextWindow": 4096,
+   "kind": "gemma2",
+   "quantization": "q4f32_1",
+   "fits": "9daa4d420cdeae67"
+  },
+  {
+   "id": "gemma-2-2b-jpn-it-q4f16_1-MLC",
+   "repo": "mlc-ai/gemma-2-2b-jpn-it-q4f16_1-MLC",
+   "bytes": 1488571200,
+   "vramMB": 1895.3,
+   "contextWindow": 4096,
+   "kind": "gemma2",
+   "quantization": "q4f16_1",
+   "fits": "2695e4d1a6377b02"
+  },
+  {
+   "id": "gemma-2-2b-jpn-it-q4f32_1-MLC",
+   "repo": "mlc-ai/gemma-2-2b-jpn-it-q4f32_1-MLC",
+   "bytes": 1488571200,
+   "vramMB": 2508.75,
+   "contextWindow": 4096,
+   "kind": "gemma2",
+   "quantization": "q4f32_1",
+   "fits": "9daa4d420cdeae67"
+  },
+  {
+   "id": "gemma-2-9b-it-q4f16_1-MLC",
+   "repo": "mlc-ai/gemma-2-9b-it-q4f16_1-MLC",
+   "bytes": 5217071648,
+   "vramMB": 6422.01,
+   "contextWindow": 4096,
+   "kind": "gemma2",
+   "quantization": "q4f16_1",
+   "fits": "242fa23e59dfc4aa"
+  },
+  {
+   "id": "gemma-2-9b-it-q4f32_1-MLC",
+   "repo": "mlc-ai/gemma-2-9b-it-q4f32_1-MLC",
+   "bytes": 5217071649,
+   "vramMB": 8383.33,
+   "contextWindow": 4096,
+   "kind": "gemma2",
+   "quantization": "q4f32_1",
+   "fits": "0f239d93de7c497c"
+  },
+  {
+   "id": "gemma-2b-it-q4f16_1-MLC",
+   "repo": "mlc-ai/gemma-2b-it-q4f16_1-MLC",
+   "bytes": 1427388970,
+   "vramMB": 1476.52,
+   "contextWindow": 4096,
+   "kind": "gemma",
+   "quantization": "q4f16_1",
+   "fits": "f30cafe7d880951b"
+  },
+  {
+   "id": "gemma-2b-it-q4f32_1-MLC",
+   "repo": "mlc-ai/gemma-2b-it-q4f32_1-MLC",
+   "bytes": 1427388970,
+   "vramMB": 1750.66,
+   "contextWindow": 4096,
+   "kind": "gemma",
+   "quantization": "q4f32_1",
+   "fits": "a40356ddbd85781d"
+  },
+  {
+   "id": "gemma3-1b-it-q4f16_1-MLC",
+   "repo": "mlc-ai/gemma3-1b-it-q4f16_1-MLC",
+   "bytes": 596204221,
+   "vramMB": 711.07,
+   "contextWindow": 4096,
+   "kind": "gemma3",
+   "quantization": "q4f16_1",
+   "fits": "12371ff954523e3b"
+  },
+  {
+   "id": "Hermes-2-Pro-Llama-3-8B-q4f16_1-MLC",
+   "repo": "mlc-ai/Hermes-2-Pro-Llama-3-8B-q4f16_1-MLC",
+   "bytes": 4526794846,
+   "vramMB": 4976.13,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "f3c925da49ec8119"
+  },
+  {
+   "id": "Hermes-2-Pro-Llama-3-8B-q4f32_1-MLC",
+   "repo": "mlc-ai/Hermes-2-Pro-Llama-3-8B-q4f32_1-MLC",
+   "bytes": 4526794846,
+   "vramMB": 6051.27,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f32_1",
+   "fits": "eb64d13dd84e7c4f"
+  },
+  {
+   "id": "Hermes-2-Pro-Mistral-7B-q4f16_1-MLC",
+   "repo": "mlc-ai/Hermes-2-Pro-Mistral-7B-q4f16_1-MLC",
+   "bytes": 4075955527,
+   "vramMB": 4033.28,
+   "contextWindow": 4096,
+   "kind": "mistral",
+   "quantization": "q4f16_1",
+   "fits": "126de3fef349ca35"
+  },
+  {
+   "id": "Hermes-2-Theta-Llama-3-8B-q4f16_1-MLC",
+   "repo": "mlc-ai/Hermes-2-Theta-Llama-3-8B-q4f16_1-MLC",
+   "bytes": 4526640800,
+   "vramMB": 4976.13,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "a542eb7dcbc92303"
+  },
+  {
+   "id": "Hermes-2-Theta-Llama-3-8B-q4f32_1-MLC",
+   "repo": "mlc-ai/Hermes-2-Theta-Llama-3-8B-q4f32_1-MLC",
+   "bytes": 4526640800,
+   "vramMB": 6051.27,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f32_1",
+   "fits": "0cc555e9da8eb474"
+  },
+  {
+   "id": "Hermes-3-Llama-3.1-8B-q4f16_1-MLC",
+   "repo": "mlc-ai/Hermes-3-Llama-3.1-8B-q4f16_1-MLC",
+   "bytes": 4526640658,
+   "vramMB": 4876.13,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "a542eb7dcbc92303"
+  },
+  {
+   "id": "Hermes-3-Llama-3.1-8B-q4f32_1-MLC",
+   "repo": "mlc-ai/Hermes-3-Llama-3.1-8B-q4f32_1-MLC",
+   "bytes": 4526640658,
+   "vramMB": 5779.27,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f32_1",
+   "fits": "0cc555e9da8eb474"
+  },
+  {
+   "id": "Hermes-3-Llama-3.2-3B-q4f16_1-MLC",
+   "repo": "mlc-ai/Hermes-3-Llama-3.2-3B-q4f16_1-MLC",
+   "bytes": 1816632182,
+   "vramMB": 2263.69,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "b6bf878446b084ba"
+  },
+  {
+   "id": "Hermes-3-Llama-3.2-3B-q4f32_1-MLC",
+   "repo": "mlc-ai/Hermes-3-Llama-3.2-3B-q4f32_1-MLC",
+   "bytes": 1816632182,
+   "vramMB": 2951.51,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f32_1",
+   "fits": "cbf7a3f335ac6c10"
+  },
+  {
+   "id": "Llama-2-7b-chat-hf-q4f16_1-MLC",
+   "repo": "mlc-ai/Llama-2-7b-chat-hf-q4f16_1-MLC",
+   "bytes": 3792733404,
+   "vramMB": 6749.02,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "00ef176dedd66889"
+  },
+  {
+   "id": "Llama-2-7b-chat-hf-q4f32_1-MLC",
+   "repo": "mlc-ai/Llama-2-7b-chat-hf-q4f32_1-MLC",
+   "bytes": 4214404198,
+   "vramMB": 9109.03,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f32_1",
+   "fits": "e2aed30bd34d4bb7"
+  },
+  {
+   "id": "Llama-2-13b-chat-hf-q4f16_1-MLC",
+   "repo": "mlc-ai/Llama-2-13b-chat-hf-q4f16_1-MLC",
+   "bytes": 7324052943,
+   "vramMB": 11814.09,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "e8d15db7852cc3c4"
+  },
+  {
+   "id": "Llama-3-8B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Llama-3-8B-Instruct-q4f16_1-MLC",
+   "bytes": 4526640856,
+   "vramMB": 5001,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "a542eb7dcbc92303"
+  },
+  {
+   "id": "Llama-3-8B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Llama-3-8B-Instruct-q4f32_1-MLC",
+   "bytes": 4526640856,
+   "vramMB": 6101.01,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f32_1",
+   "fits": "0cc555e9da8eb474"
+  },
+  {
+   "id": "Llama-3-70B-Instruct-q3f16_1-MLC",
+   "repo": "mlc-ai/Llama-3-70B-Instruct-q3f16_1-MLC",
+   "bytes": 31785816009,
+   "vramMB": 31153.13,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q3f16_1",
+   "fits": "8cf5ea58d33066a4"
+  },
+  {
+   "id": "Llama-3.1-8B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Llama-3.1-8B-Instruct-q4f16_1-MLC",
+   "bytes": 4526639780,
+   "vramMB": 5001,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "a542eb7dcbc92303"
+  },
+  {
+   "id": "Llama-3.1-8B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Llama-3.1-8B-Instruct-q4f32_1-MLC",
+   "bytes": 4526639780,
+   "vramMB": 6101.01,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f32_1",
+   "fits": "0cc555e9da8eb474"
+  },
+  {
+   "id": "Llama-3.1-70B-Instruct-q3f16_1-MLC",
+   "repo": "mlc-ai/Llama-3.1-70B-Instruct-q3f16_1-MLC",
+   "bytes": 31785816221,
+   "vramMB": 31153.13,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q3f16_1",
+   "fits": "8cf5ea58d33066a4"
+  },
+  {
+   "id": "Llama-3.2-1B-Instruct-q0f16-MLC",
+   "repo": "mlc-ai/Llama-3.2-1B-Instruct-q0f16-MLC",
+   "bytes": 2480764886,
+   "vramMB": 2573.13,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q0f16",
+   "fits": "db6290fdf4774696"
+  },
+  {
+   "id": "Llama-3.2-1B-Instruct-q0f32-MLC",
+   "repo": "mlc-ai/Llama-3.2-1B-Instruct-q0f32-MLC",
+   "bytes": 2480764886,
+   "vramMB": 5106.26,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q0f32",
+   "fits": "4f72fd8a0e403956"
+  },
+  {
+   "id": "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC",
+   "bytes": 704397819,
+   "vramMB": 879.04,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "8985e8c8e537b569"
+  },
+  {
+   "id": "Llama-3.2-1B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Llama-3.2-1B-Instruct-q4f32_1-MLC",
+   "bytes": 704397819,
+   "vramMB": 1128.82,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f32_1",
+   "fits": "82d8f0ca9c75f79c"
+  },
+  {
+   "id": "Llama-3.2-3B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Llama-3.2-3B-Instruct-q4f16_1-MLC",
+   "bytes": 1816632516,
+   "vramMB": 2263.69,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "b6bf878446b084ba"
+  },
+  {
+   "id": "Llama-3.2-3B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Llama-3.2-3B-Instruct-q4f32_1-MLC",
+   "bytes": 1816632516,
+   "vramMB": 2951.51,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f32_1",
+   "fits": "cbf7a3f335ac6c10"
+  },
+  {
+   "id": "Ministral-3-3B-Base-2512-q4f16_1-MLC",
+   "repo": "mlc-ai/Ministral-3-3B-Base-2512-q4f16_1-MLC",
+   "bytes": 1946245015,
+   "vramMB": 2863.69,
+   "contextWindow": 4096,
+   "kind": "ministral3",
+   "quantization": "q4f16_1",
+   "fits": "e46a127293dfc212"
+  },
+  {
+   "id": "Ministral-3-3B-Base-2512-q4f32_1-MLC",
+   "repo": "mlc-ai/Ministral-3-3B-Base-2512-q4f32_1-MLC",
+   "bytes": 1946245069,
+   "vramMB": 3532.37,
+   "contextWindow": 4096,
+   "kind": "ministral3",
+   "quantization": "q4f32_1",
+   "fits": "7ab837aa77d7c6d8"
+  },
+  {
+   "id": "Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC",
+   "repo": "mlc-ai/Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC",
+   "bytes": 1946247597,
+   "vramMB": 2863.69,
+   "contextWindow": 4096,
+   "kind": "ministral3",
+   "quantization": "q4f16_1",
+   "fits": "e46a127293dfc212"
+  },
+  {
+   "id": "Ministral-3-3B-Instruct-2512-BF16-q4f32_1-MLC",
+   "repo": "mlc-ai/Ministral-3-3B-Instruct-2512-BF16-q4f32_1-MLC",
+   "bytes": 1946247651,
+   "vramMB": 3532.37,
+   "contextWindow": 4096,
+   "kind": "ministral3",
+   "quantization": "q4f32_1",
+   "fits": "7ab837aa77d7c6d8"
+  },
+  {
+   "id": "Ministral-3-3B-Reasoning-2512-q4f16_1-MLC",
+   "repo": "mlc-ai/Ministral-3-3B-Reasoning-2512-q4f16_1-MLC",
+   "bytes": 1946245732,
+   "vramMB": 2863.69,
+   "contextWindow": 4096,
+   "kind": "ministral3",
+   "quantization": "q4f16_1",
+   "fits": "e46a127293dfc212"
+  },
+  {
+   "id": "Ministral-3-3B-Reasoning-2512-q4f32_1-MLC",
+   "repo": "mlc-ai/Ministral-3-3B-Reasoning-2512-q4f32_1-MLC",
+   "bytes": 1946245786,
+   "vramMB": 3532.37,
+   "contextWindow": 4096,
+   "kind": "ministral3",
+   "quantization": "q4f32_1",
+   "fits": "7ab837aa77d7c6d8"
+  },
+  {
+   "id": "Mistral-7B-Instruct-v0.2-q4f16_1-MLC",
+   "repo": "mlc-ai/Mistral-7B-Instruct-v0.2-q4f16_1-MLC",
+   "bytes": 4075799594,
+   "vramMB": 4573.39,
+   "contextWindow": 4096,
+   "kind": "mistral",
+   "quantization": "q4f16_1",
+   "fits": "0573753298a201b0"
+  },
+  {
+   "id": "Mistral-7B-Instruct-v0.3-q4f16_1-MLC",
+   "repo": "mlc-ai/Mistral-7B-Instruct-v0.3-q4f16_1-MLC",
+   "bytes": 4079507586,
+   "vramMB": 4573.39,
+   "contextWindow": 4096,
+   "kind": "mistral",
+   "quantization": "q4f16_1",
+   "fits": "f4e7cc6bd75239d5"
+  },
+  {
+   "id": "Mistral-7B-Instruct-v0.3-q4f32_1-MLC",
+   "repo": "mlc-ai/Mistral-7B-Instruct-v0.3-q4f32_1-MLC",
+   "bytes": 4079507587,
+   "vramMB": 5619.27,
+   "contextWindow": 4096,
+   "kind": "mistral",
+   "quantization": "q4f32_1",
+   "fits": "93ceabd025d0c767"
+  },
+  {
+   "id": "NeuralHermes-2.5-Mistral-7B-q4f16_1-MLC",
+   "repo": "mlc-ai/NeuralHermes-2.5-Mistral-7B-q4f16_1-MLC",
+   "bytes": 4075809070,
+   "vramMB": 4573.39,
+   "contextWindow": 4096,
+   "kind": "mistral",
+   "quantization": "q4f16_1",
+   "fits": "427ca4408c04a823"
+  },
+  {
+   "id": "OLMo-2-0425-1B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/OLMo-2-0425-1B-Instruct-q4f16_1-MLC",
+   "bytes": 842676733,
+   "vramMB": 1776.75,
+   "contextWindow": 4096,
+   "kind": "olmo2",
+   "quantization": "q4f16_1",
+   "fits": "314b23c04cb456f9"
+  },
+  {
+   "id": "OLMo-2-0425-1B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/OLMo-2-0425-1B-Instruct-q4f32_1-MLC",
+   "bytes": 842676734,
+   "vramMB": 2453.51,
+   "contextWindow": 4096,
+   "kind": "olmo2",
+   "quantization": "q4f32_1",
+   "fits": "ee14192995709d75"
+  },
+  {
+   "id": "OLMo-2-1124-7B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/OLMo-2-1124-7B-Instruct-q4f16_1-MLC",
+   "bytes": 4113544561,
+   "vramMB": 6479.01,
+   "contextWindow": 4096,
+   "kind": "olmo2",
+   "quantization": "q4f16_1",
+   "fits": "7413ea4f57efba29"
+  },
+  {
+   "id": "OLMo-2-1124-7B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/OLMo-2-1124-7B-Instruct-q4f32_1-MLC",
+   "bytes": 4113544561,
+   "vramMB": 9086.02,
+   "contextWindow": 4096,
+   "kind": "olmo2",
+   "quantization": "q4f32_1",
+   "fits": "eec53c5e229be4c8"
+  },
+  {
+   "id": "OpenHermes-2.5-Mistral-7B-q4f16_1-MLC",
+   "repo": "mlc-ai/OpenHermes-2.5-Mistral-7B-q4f16_1-MLC",
+   "bytes": 4075809520,
+   "vramMB": 4573.39,
+   "contextWindow": 4096,
+   "kind": "mistral",
+   "quantization": "q4f16_1",
+   "fits": "427ca4408c04a823"
+  },
+  {
+   "id": "phi-1_5-q4f16_1-MLC",
+   "repo": "mlc-ai/phi-1_5-q4f16_1-MLC",
+   "bytes": 800882084,
+   "vramMB": 1210.09,
+   "contextWindow": 2048,
+   "kind": "phi-msft",
+   "quantization": "q4f16_1",
+   "fits": "34c0caf9eb4efb22"
+  },
+  {
+   "id": "phi-1_5-q4f32_1-MLC",
+   "repo": "mlc-ai/phi-1_5-q4f32_1-MLC",
+   "bytes": 800882138,
+   "vramMB": 1682.09,
+   "contextWindow": 2048,
+   "kind": "phi-msft",
+   "quantization": "q4f32_1",
+   "fits": "d2fc55e4befa567c"
+  },
+  {
+   "id": "phi-2-q4f16_1-MLC",
+   "repo": "mlc-ai/phi-2-q4f16_1-MLC",
+   "bytes": 1567243313,
+   "vramMB": 3053.97,
+   "contextWindow": 2048,
+   "kind": "phi-msft",
+   "quantization": "q4f16_1",
+   "fits": "99dc132e4a226de9"
+  },
+  {
+   "id": "phi-2-q4f32_1-MLC",
+   "repo": "mlc-ai/phi-2-q4f32_1-MLC",
+   "bytes": 1567243337,
+   "vramMB": 4032.48,
+   "contextWindow": 2048,
+   "kind": "phi-msft",
+   "quantization": "q4f32_1",
+   "fits": "d6e8f5e0e73ff262"
+  },
+  {
+   "id": "Phi-3-mini-4k-instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Phi-3-mini-4k-instruct-q4f16_1-MLC",
+   "bytes": 2151632945,
+   "vramMB": 3672.07,
+   "contextWindow": 4096,
+   "kind": "phi3",
+   "quantization": "q4f16_1",
+   "fits": "a41ea869caf116e4"
+  },
+  {
+   "id": "Phi-3-mini-4k-instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Phi-3-mini-4k-instruct-q4f32_1-MLC",
+   "bytes": 2151633038,
+   "vramMB": 5483.12,
+   "contextWindow": 4096,
+   "kind": "phi3",
+   "quantization": "q4f32_1",
+   "fits": "2cb1926c475f1adf"
+  },
+  {
+   "id": "Phi-3.5-mini-instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Phi-3.5-mini-instruct-q4f16_1-MLC",
+   "bytes": 2151635916,
+   "vramMB": 3672.07,
+   "contextWindow": 4096,
+   "kind": "phi3",
+   "quantization": "q4f16_1",
+   "fits": "a41ea869caf116e4"
+  },
+  {
+   "id": "Phi-3.5-mini-instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Phi-3.5-mini-instruct-q4f32_1-MLC",
+   "bytes": 2151635916,
+   "vramMB": 5483.12,
+   "contextWindow": 4096,
+   "kind": "phi3",
+   "quantization": "q4f32_1",
+   "fits": "2cb1926c475f1adf"
+  },
+  {
+   "id": "Phi-4-mini-instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Phi-4-mini-instruct-q4f16_1-MLC",
+   "bytes": 2173714975,
+   "vramMB": 3437.58,
+   "contextWindow": 4096,
+   "kind": "phi3",
+   "quantization": "q4f16_1",
+   "fits": "10dd376c566f5b22"
+  },
+  {
+   "id": "Phi-4-mini-instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Phi-4-mini-instruct-q4f32_1-MLC",
+   "bytes": 2173714976,
+   "vramMB": 4220.59,
+   "contextWindow": 4096,
+   "kind": "phi3",
+   "quantization": "q4f32_1",
+   "fits": "ce6604e52ed2935a"
+  },
+  {
+   "id": "Qwen2-0.5B-Instruct-q0f16-MLC",
+   "repo": "mlc-ai/Qwen2-0.5B-Instruct-q0f16-MLC",
+   "bytes": 995164636,
+   "vramMB": 1624.12,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q0f16",
+   "fits": "b4aa47ac65b8a14e"
+  },
+  {
+   "id": "Qwen2-0.5B-Instruct-q0f32-MLC",
+   "repo": "mlc-ai/Qwen2-0.5B-Instruct-q0f32-MLC",
+   "bytes": 995164637,
+   "vramMB": 2654.75,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q0f32",
+   "fits": "e064a1c404323256"
+  },
+  {
+   "id": "Qwen2-0.5B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen2-0.5B-Instruct-q4f16_1-MLC",
+   "bytes": 285128767,
+   "vramMB": 944.62,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "29f4cc3d0032df9f"
+  },
+  {
+   "id": "Qwen2-1.5B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen2-1.5B-Instruct-q4f16_1-MLC",
+   "bytes": 875702123,
+   "vramMB": 1629.75,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "1594cf6eb747e196"
+  },
+  {
+   "id": "Qwen2-1.5B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen2-1.5B-Instruct-q4f32_1-MLC",
+   "bytes": 875702123,
+   "vramMB": 1888.97,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f32_1",
+   "fits": "1c9b68f4f295ef9c"
+  },
+  {
+   "id": "Qwen2-7B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen2-7B-Instruct-q4f16_1-MLC",
+   "bytes": 4291431787,
+   "vramMB": 5106.67,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "c5f58ac94a114ace"
+  },
+  {
+   "id": "Qwen2-7B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen2-7B-Instruct-q4f32_1-MLC",
+   "bytes": 4291431788,
+   "vramMB": 5900.09,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f32_1",
+   "fits": "5542821500dd9ec4"
+  },
+  {
+   "id": "Qwen2-Math-1.5B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen2-Math-1.5B-Instruct-q4f16_1-MLC",
+   "bytes": 875702119,
+   "vramMB": 1629.75,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "1594cf6eb747e196"
+  },
+  {
+   "id": "Qwen2-Math-1.5B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen2-Math-1.5B-Instruct-q4f32_1-MLC",
+   "bytes": 875702119,
+   "vramMB": 1888.97,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f32_1",
+   "fits": "1c9b68f4f295ef9c"
+  },
+  {
+   "id": "Qwen2-Math-7B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen2-Math-7B-Instruct-q4f16_1-MLC",
+   "bytes": 4291431787,
+   "vramMB": 5106.67,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "c5f58ac94a114ace"
+  },
+  {
+   "id": "Qwen2-Math-7B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen2-Math-7B-Instruct-q4f32_1-MLC",
+   "bytes": 4291431788,
+   "vramMB": 5900.09,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f32_1",
+   "fits": "5542821500dd9ec4"
+  },
+  {
+   "id": "Qwen2.5-0.5B-Instruct-q0f16-MLC",
+   "repo": "mlc-ai/Qwen2.5-0.5B-Instruct-q0f16-MLC",
+   "bytes": 995168274,
+   "vramMB": 1624.12,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q0f16",
+   "fits": "b4aa47ac65b8a14e"
+  },
+  {
+   "id": "Qwen2.5-0.5B-Instruct-q0f32-MLC",
+   "repo": "mlc-ai/Qwen2.5-0.5B-Instruct-q0f32-MLC",
+   "bytes": 995168275,
+   "vramMB": 2654.75,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q0f32",
+   "fits": "e064a1c404323256"
+  },
+  {
+   "id": "Qwen2.5-0.5B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-0.5B-Instruct-q4f16_1-MLC",
+   "bytes": 285132405,
+   "vramMB": 944.62,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "29f4cc3d0032df9f"
+  },
+  {
+   "id": "Qwen2.5-0.5B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-0.5B-Instruct-q4f32_1-MLC",
+   "bytes": 285132405,
+   "vramMB": 1060.2,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f32_1",
+   "fits": "56b46b2ea2db8d81"
+  },
+  {
+   "id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+   "bytes": 875705761,
+   "vramMB": 1629.75,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "1594cf6eb747e196"
+  },
+  {
+   "id": "Qwen2.5-1.5B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-1.5B-Instruct-q4f32_1-MLC",
+   "bytes": 875705761,
+   "vramMB": 1888.97,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f32_1",
+   "fits": "1c9b68f4f295ef9c"
+  },
+  {
+   "id": "Qwen2.5-3B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-3B-Instruct-q4f16_1-MLC",
+   "bytes": 1743386559,
+   "vramMB": 2504.76,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "396ac12143e135ec"
+  },
+  {
+   "id": "Qwen2.5-3B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-3B-Instruct-q4f32_1-MLC",
+   "bytes": 1743386559,
+   "vramMB": 2893.64,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f32_1",
+   "fits": "e14aa218928cee23"
+  },
+  {
+   "id": "Qwen2.5-7B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-7B-Instruct-q4f16_1-MLC",
+   "bytes": 4291435429,
+   "vramMB": 5106.67,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "c5f58ac94a114ace"
+  },
+  {
+   "id": "Qwen2.5-7B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-7B-Instruct-q4f32_1-MLC",
+   "bytes": 4291435430,
+   "vramMB": 5900.09,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f32_1",
+   "fits": "5542821500dd9ec4"
+  },
+  {
+   "id": "Qwen2.5-Coder-0.5B-Instruct-q0f16-MLC",
+   "repo": "mlc-ai/Qwen2.5-Coder-0.5B-Instruct-q0f16-MLC",
+   "bytes": 995168276,
+   "vramMB": 1624.12,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q0f16",
+   "fits": "b4aa47ac65b8a14e"
+  },
+  {
+   "id": "Qwen2.5-Coder-0.5B-Instruct-q0f32-MLC",
+   "repo": "mlc-ai/Qwen2.5-Coder-0.5B-Instruct-q0f32-MLC",
+   "bytes": 995168277,
+   "vramMB": 2654.75,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q0f32",
+   "fits": "e064a1c404323256"
+  },
+  {
+   "id": "Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC",
+   "bytes": 285132407,
+   "vramMB": 944.62,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "29f4cc3d0032df9f"
+  },
+  {
+   "id": "Qwen2.5-Coder-0.5B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-Coder-0.5B-Instruct-q4f32_1-MLC",
+   "bytes": 285132407,
+   "vramMB": 1060.2,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f32_1",
+   "fits": "56b46b2ea2db8d81"
+  },
+  {
+   "id": "Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC",
+   "bytes": 875705734,
+   "vramMB": 1629.75,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "1594cf6eb747e196"
+  },
+  {
+   "id": "Qwen2.5-Coder-1.5B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-Coder-1.5B-Instruct-q4f32_1-MLC",
+   "bytes": 875705734,
+   "vramMB": 1888.97,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f32_1",
+   "fits": "1c9b68f4f295ef9c"
+  },
+  {
+   "id": "Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC",
+   "bytes": 1743386562,
+   "vramMB": 2504.76,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "396ac12143e135ec"
+  },
+  {
+   "id": "Qwen2.5-Coder-3B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-Coder-3B-Instruct-q4f32_1-MLC",
+   "bytes": 1743386562,
+   "vramMB": 2893.64,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f32_1",
+   "fits": "e14aa218928cee23"
+  },
+  {
+   "id": "Qwen2.5-Coder-7B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-Coder-7B-Instruct-q4f16_1-MLC",
+   "bytes": 4291435425,
+   "vramMB": 5106.67,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "c5f58ac94a114ace"
+  },
+  {
+   "id": "Qwen2.5-Coder-7B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-Coder-7B-Instruct-q4f32_1-MLC",
+   "bytes": 4291435426,
+   "vramMB": 5900.09,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f32_1",
+   "fits": "5542821500dd9ec4"
+  },
+  {
+   "id": "Qwen2.5-Math-1.5B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-Math-1.5B-Instruct-q4f16_1-MLC",
+   "bytes": 875705801,
+   "vramMB": 1629.75,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f16_1",
+   "fits": "1594cf6eb747e196"
+  },
+  {
+   "id": "Qwen2.5-Math-1.5B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen2.5-Math-1.5B-Instruct-q4f32_1-MLC",
+   "bytes": 875705801,
+   "vramMB": 1888.97,
+   "contextWindow": 4096,
+   "kind": "qwen2",
+   "quantization": "q4f32_1",
+   "fits": "1c9b68f4f295ef9c"
+  },
+  {
+   "id": "Qwen3-0.6B-q0f16-MLC",
+   "repo": "mlc-ai/Qwen3-0.6B-q0f16-MLC",
+   "bytes": 1203615051,
+   "vramMB": 2220.38,
+   "contextWindow": 4096,
+   "kind": "qwen3",
+   "quantization": "q0f16",
+   "fits": "1df9ce6ef62345b0"
+  },
+  {
+   "id": "Qwen3-0.6B-q0f32-MLC",
+   "repo": "mlc-ai/Qwen3-0.6B-q0f32-MLC",
+   "bytes": 1203615082,
+   "vramMB": 3843.25,
+   "contextWindow": 4096,
+   "kind": "qwen3",
+   "quantization": "q0f32",
+   "fits": "1322c1fe9f302e16"
+  },
+  {
+   "id": "Qwen3-0.6B-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen3-0.6B-q4f16_1-MLC",
+   "bytes": 346926408,
+   "vramMB": 1403.34,
+   "contextWindow": 4096,
+   "kind": "qwen3",
+   "quantization": "q4f16_1",
+   "fits": "2f9e4bd0d1f34c0c"
+  },
+  {
+   "id": "Qwen3-0.6B-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen3-0.6B-q4f32_1-MLC",
+   "bytes": 346926409,
+   "vramMB": 1924.98,
+   "contextWindow": 4096,
+   "kind": "qwen3",
+   "quantization": "q4f32_1",
+   "fits": "043c20f43633f4ab"
+  },
+  {
+   "id": "Qwen3-1.7B-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen3-1.7B-q4f16_1-MLC",
+   "bytes": 979560600,
+   "vramMB": 2036.66,
+   "contextWindow": 4096,
+   "kind": "qwen3",
+   "quantization": "q4f16_1",
+   "fits": "a3d978c718ae85e7"
+  },
+  {
+   "id": "Qwen3-1.7B-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen3-1.7B-q4f32_1-MLC",
+   "bytes": 979560601,
+   "vramMB": 2635.44,
+   "contextWindow": 4096,
+   "kind": "qwen3",
+   "quantization": "q4f32_1",
+   "fits": "b9bec5212a260c33"
+  },
+  {
+   "id": "Qwen3-4B-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen3-4B-q4f16_1-MLC",
+   "bytes": 2274525373,
+   "vramMB": 3431.59,
+   "contextWindow": 4096,
+   "kind": "qwen3",
+   "quantization": "q4f16_1",
+   "fits": "a23bea7880b20bfe"
+  },
+  {
+   "id": "Qwen3-4B-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen3-4B-q4f32_1-MLC",
+   "bytes": 2274525372,
+   "vramMB": 4327.71,
+   "contextWindow": 4096,
+   "kind": "qwen3",
+   "quantization": "q4f32_1",
+   "fits": "e6a9362dff68800a"
+  },
+  {
+   "id": "Qwen3-8B-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen3-8B-q4f16_1-MLC",
+   "bytes": 4619346526,
+   "vramMB": 5695.78,
+   "contextWindow": 4096,
+   "kind": "qwen3",
+   "quantization": "q4f16_1",
+   "fits": "99ff41018d4005c2"
+  },
+  {
+   "id": "Qwen3-8B-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen3-8B-q4f32_1-MLC",
+   "bytes": 4619346526,
+   "vramMB": 6852.55,
+   "contextWindow": 4096,
+   "kind": "qwen3",
+   "quantization": "q4f32_1",
+   "fits": "0a9edf34d2234918"
+  },
+  {
+   "id": "Qwen3.5-0.8B-q0f16-MLC",
+   "repo": "mlc-ai/Qwen3.5-0.8B-q0f16-MLC",
+   "bytes": 1517712462,
+   "vramMB": 2660.27,
+   "contextWindow": 4096,
+   "kind": "qwen3_5",
+   "quantization": "q0f16",
+   "fits": "aa88491eb6b52dcf"
+  },
+  {
+   "id": "Qwen3.5-0.8B-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen3.5-0.8B-q4f16_1-MLC",
+   "bytes": 436915516,
+   "vramMB": 1629.49,
+   "contextWindow": 4096,
+   "kind": "qwen3_5",
+   "quantization": "q4f16_1",
+   "fits": "55c21f5f0395622a"
+  },
+  {
+   "id": "Qwen3.5-0.8B-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen3.5-0.8B-q4f32_1-MLC",
+   "bytes": 436915515,
+   "vramMB": 1894.19,
+   "contextWindow": 4096,
+   "kind": "qwen3_5",
+   "quantization": "q4f32_1",
+   "fits": "75ec188923a2898f"
+  },
+  {
+   "id": "Qwen3.5-2B-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen3.5-2B-q4f16_1-MLC",
+   "bytes": 1072298012,
+   "vramMB": 2245.44,
+   "contextWindow": 4096,
+   "kind": "qwen3_5",
+   "quantization": "q4f16_1",
+   "fits": "d9977e3eb3fe8657"
+  },
+  {
+   "id": "Qwen3.5-2B-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen3.5-2B-q4f32_1-MLC",
+   "bytes": 1072298012,
+   "vramMB": 2591.55,
+   "contextWindow": 4096,
+   "kind": "qwen3_5",
+   "quantization": "q4f32_1",
+   "fits": "dbdb063bc9d2cf38"
+  },
+  {
+   "id": "Qwen3.5-4B-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen3.5-4B-q4f16_1-MLC",
+   "bytes": 2380165548,
+   "vramMB": 3867.82,
+   "contextWindow": 4096,
+   "kind": "qwen3_5",
+   "quantization": "q4f16_1",
+   "fits": "33aa751aca8d3b94"
+  },
+  {
+   "id": "Qwen3.5-4B-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen3.5-4B-q4f32_1-MLC",
+   "bytes": 2380165548,
+   "vramMB": 4680.36,
+   "contextWindow": 4096,
+   "kind": "qwen3_5",
+   "quantization": "q4f32_1",
+   "fits": "b8c7c4c90b7edc96"
+  },
+  {
+   "id": "Qwen3.5-9B-q4f16_1-MLC",
+   "repo": "mlc-ai/Qwen3.5-9B-q4f16_1-MLC",
+   "bytes": 5051100190,
+   "vramMB": 6433.01,
+   "contextWindow": 4096,
+   "kind": "qwen3_5",
+   "quantization": "q4f16_1",
+   "fits": "1f8757bc5546d53f"
+  },
+  {
+   "id": "Qwen3.5-9B-q4f32_1-MLC",
+   "repo": "mlc-ai/Qwen3.5-9B-q4f32_1-MLC",
+   "bytes": 5051100190,
+   "vramMB": 7544.74,
+   "contextWindow": 4096,
+   "kind": "qwen3_5",
+   "quantization": "q4f32_1",
+   "fits": "dddd873c490cb0ed"
+  },
+  {
+   "id": "RedPajama-INCITE-Chat-3B-v1-q4f16_1-MLC",
+   "repo": "mlc-ai/RedPajama-INCITE-Chat-3B-v1-q4f16_1-MLC",
+   "bytes": 1566098835,
+   "vramMB": 2972.09,
+   "contextWindow": 2048,
+   "kind": "gpt_neox",
+   "quantization": "q4f16_1",
+   "fits": "ed6c6c6e97b1bfbc"
+  },
+  {
+   "id": "RedPajama-INCITE-Chat-3B-v1-q4f32_1-MLC",
+   "repo": "mlc-ai/RedPajama-INCITE-Chat-3B-v1-q4f32_1-MLC",
+   "bytes": 1740844604,
+   "vramMB": 3928.09,
+   "contextWindow": 2048,
+   "kind": "gpt_neox",
+   "quantization": "q4f32_1",
+   "fits": "b8d00e9cd3927e91"
+  },
+  {
+   "id": "SmolLM2-1.7B-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/SmolLM2-1.7B-Instruct-q4f16_1-MLC",
+   "bytes": 965001014,
+   "vramMB": 1774.19,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "1540b013f53f65fe"
+  },
+  {
+   "id": "SmolLM2-1.7B-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/SmolLM2-1.7B-Instruct-q4f32_1-MLC",
+   "bytes": 965001015,
+   "vramMB": 2692.38,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f32_1",
+   "fits": "2b1fde136eeb1ca2"
+  },
+  {
+   "id": "SmolLM2-135M-Instruct-q0f16-MLC",
+   "repo": "mlc-ai/SmolLM2-135M-Instruct-q0f16-MLC",
+   "bytes": 271206869,
+   "vramMB": 359.69,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q0f16",
+   "fits": "f84b66f15b33957f"
+  },
+  {
+   "id": "SmolLM2-135M-Instruct-q0f32-MLC",
+   "repo": "mlc-ai/SmolLM2-135M-Instruct-q0f32-MLC",
+   "bytes": 271206869,
+   "vramMB": 719.38,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q0f32",
+   "fits": "949159df6aecbd0c"
+  },
+  {
+   "id": "SmolLM2-360M-Instruct-q0f16-MLC",
+   "repo": "mlc-ai/SmolLM2-360M-Instruct-q0f16-MLC",
+   "bytes": 725827039,
+   "vramMB": 871.99,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q0f16",
+   "fits": "9a01bf7a04157242"
+  },
+  {
+   "id": "SmolLM2-360M-Instruct-q0f32-MLC",
+   "repo": "mlc-ai/SmolLM2-360M-Instruct-q0f32-MLC",
+   "bytes": 725827040,
+   "vramMB": 1743.99,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q0f32",
+   "fits": "109c09251c2c5550"
+  },
+  {
+   "id": "SmolLM2-360M-Instruct-q4f16_1-MLC",
+   "repo": "mlc-ai/SmolLM2-360M-Instruct-q4f16_1-MLC",
+   "bytes": 205844887,
+   "vramMB": 376.06,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "31099b3e1e83ad8e"
+  },
+  {
+   "id": "SmolLM2-360M-Instruct-q4f32_1-MLC",
+   "repo": "mlc-ai/SmolLM2-360M-Instruct-q4f32_1-MLC",
+   "bytes": 205844887,
+   "vramMB": 579.61,
+   "contextWindow": 4096,
+   "kind": "llama",
+   "quantization": "q4f32_1",
+   "fits": "9154df54779e6f8b"
+  },
+  {
+   "id": "stablelm-2-zephyr-1_6b-q4f16_1-MLC",
+   "repo": "mlc-ai/stablelm-2-zephyr-1_6b-q4f16_1-MLC",
+   "bytes": 929907024,
+   "vramMB": 2087.66,
+   "contextWindow": 4096,
+   "kind": "stablelm",
+   "quantization": "q4f16_1",
+   "fits": "04ea27daba9f7ee7"
+  },
+  {
+   "id": "stablelm-2-zephyr-1_6b-q4f32_1-MLC",
+   "repo": "mlc-ai/stablelm-2-zephyr-1_6b-q4f32_1-MLC",
+   "bytes": 929907025,
+   "vramMB": 2999.33,
+   "contextWindow": 4096,
+   "kind": "stablelm",
+   "quantization": "q4f32_1",
+   "fits": "9cadfcd81696b4a5"
+  },
+  {
+   "id": "TinyLlama-1.1B-Chat-v0.4-q4f16_1-MLC",
+   "repo": "mlc-ai/TinyLlama-1.1B-Chat-v0.4-q4f16_1-MLC",
+   "bytes": 620852903,
+   "vramMB": 697.24,
+   "contextWindow": 2048,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "230675a56d60b014"
+  },
+  {
+   "id": "TinyLlama-1.1B-Chat-v0.4-q4f32_1-MLC",
+   "repo": "mlc-ai/TinyLlama-1.1B-Chat-v0.4-q4f32_1-MLC",
+   "bytes": 620852903,
+   "vramMB": 839.98,
+   "contextWindow": 2048,
+   "kind": "llama",
+   "quantization": "q4f32_1",
+   "fits": "5b8955f5f83a8674"
+  },
+  {
+   "id": "TinyLlama-1.1B-Chat-v1.0-q4f16_1-MLC",
+   "repo": "mlc-ai/TinyLlama-1.1B-Chat-v1.0-q4f16_1-MLC",
+   "bytes": 620845443,
+   "vramMB": 697.24,
+   "contextWindow": 2048,
+   "kind": "llama",
+   "quantization": "q4f16_1",
+   "fits": "c7ed5f17720f9e81"
+  },
+  {
+   "id": "TinyLlama-1.1B-Chat-v1.0-q4f32_1-MLC",
+   "repo": "mlc-ai/TinyLlama-1.1B-Chat-v1.0-q4f32_1-MLC",
+   "bytes": 620845444,
+   "vramMB": 839.98,
+   "contextWindow": 2048,
+   "kind": "llama",
+   "quantization": "q4f32_1",
+   "fits": "51aab386c2a85fa5"
+  },
+  {
+   "id": "WizardMath-7B-V1.1-q4f16_1-MLC",
+   "repo": "mlc-ai/WizardMath-7B-V1.1-q4f16_1-MLC",
+   "bytes": 4075799757,
+   "vramMB": 4573.39,
+   "contextWindow": 4096,
+   "kind": "mistral",
+   "quantization": "q4f16_1",
+   "fits": "0573753298a201b0"
+  }
+ ]
+}

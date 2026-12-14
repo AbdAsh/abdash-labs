@@ -71,14 +71,14 @@ afterEach(() => {
 
 describe('probeCache', () => {
   it('reports which models the worker found on disk', async () => {
-    const pending = probeCache(['a', 'b'])
+    const pending = probeCache([{ ...TIER, modelId: 'a' }, { ...TIER, modelId: 'b' }])
     ;(await worker()).emit({ type: 'cached', modelIds: ['a'] })
 
     await expect(pending).resolves.toEqual(['a'])
   })
 
   it('reports nothing cached rather than failing when the probe errors', async () => {
-    const pending = probeCache(['a'])
+    const pending = probeCache([{ ...TIER, modelId: 'a' }])
     ;(await worker()).emit({ type: 'error', message: 'cache unreadable' })
 
     await expect(pending).resolves.toEqual([])
@@ -345,5 +345,47 @@ describe('what may earn the offline badge', () => {
     await pending
 
     expect(failed).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('a build WebLLM does not list', () => {
+  const OURS: ModelTier = {
+    ...TIER,
+    id: 'hf:someone/Thing-MLC@abc',
+    modelId: 'hf:someone/Thing-MLC@abc',
+    build: { weights: 'https://huggingface.co/someone/Thing-MLC/resolve/abc/', madeFrom: 'Qwen3-0.6B-q4f32_1-MLC' },
+  }
+
+  // The worker cannot read what the page remembers, so it is told.
+  it('is told to the worker when it is loaded', async () => {
+    const pending = loadModel(OURS, () => undefined)
+    const w = await worker()
+    expect(w.posted.at(-1)).toEqual({
+      type: 'load',
+      modelId: OURS.modelId,
+      build: { modelId: OURS.modelId, weights: OURS.build!.weights, madeFrom: OURS.build!.madeFrom },
+    })
+    w.emit({ type: 'ready' })
+    await pending
+  })
+
+  it('is told to the worker when it is looked for on disk', async () => {
+    const pending = probeCache([TIER, OURS])
+    const w = await worker()
+    expect(w.posted.at(-1)).toEqual({
+      type: 'probe',
+      modelIds: [TIER.modelId, OURS.modelId],
+      builds: [{ modelId: OURS.modelId, weights: OURS.build!.weights, madeFrom: OURS.build!.madeFrom }],
+    })
+    w.emit({ type: 'cached', modelIds: [OURS.modelId] })
+    expect(await pending).toEqual([OURS.modelId])
+  })
+
+  it('is not mentioned for a model WebLLM has', async () => {
+    const pending = loadModel(TIER, () => undefined)
+    const w = await worker()
+    expect(w.posted.at(-1)).toEqual({ type: 'load', modelId: TIER.modelId })
+    w.emit({ type: 'ready' })
+    await pending
   })
 })

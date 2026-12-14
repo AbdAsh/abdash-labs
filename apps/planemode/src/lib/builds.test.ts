@@ -59,3 +59,39 @@ describe('the models WebLLM is told about', () => {
     expect(prebuiltAppConfig.model_list).toHaveLength(before)
   })
 })
+
+/**
+ * A model from an address the visitor gave is a build like ours: weights from
+ * somewhere else, on the library of the model they were made from. The worker
+ * is told of it in the same shape, and it is held to the same rule.
+ */
+describe('a build the worker is told of', () => {
+  const base = 'Qwen3-0.6B-q4f32_1-MLC'
+  const told = (weights: string, modelId = 'hf:someone/thing@abc') => ({ modelId, build: { weights, madeFrom: base } })
+  const ids = (...builds: ReturnType<typeof told>[]) =>
+    withOwnBuilds(prebuiltAppConfig, builds).model_list.slice(prebuiltAppConfig.model_list.length).map((r) => r.model_id)
+
+  it('is added like any other', () => {
+    expect(ids(told('https://huggingface.co/someone/thing/resolve/abc/'))).toEqual(['hf:someone/thing@abc'])
+  })
+
+  it('is left out when its weights are not on Hugging Face, which is the only place this app fetches weights from', () => {
+    for (const elsewhere of [
+      'https://example.com/someone/thing/',
+      'http://huggingface.co/someone/thing/',
+      'https://huggingface.co.example.com/someone/thing/',
+      'not a url',
+    ]) {
+      expect(ids(told(elsewhere)), elsewhere).toEqual([])
+    }
+  })
+
+  it('is added once, however many times it is told of', () => {
+    const build = told('https://huggingface.co/someone/thing/resolve/abc/')
+    expect(ids(build, build)).toEqual(['hf:someone/thing@abc'])
+  })
+
+  it('never takes the name of a model WebLLM already has', () => {
+    expect(ids(told('https://huggingface.co/someone/thing/resolve/abc/', base))).toEqual([])
+  })
+})

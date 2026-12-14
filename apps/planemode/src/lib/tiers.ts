@@ -38,7 +38,11 @@ export interface OwnBuild {
 }
 
 export interface ModelTier {
-  id: TierId
+  /**
+   * What the app knows it by and remembers it under: one of the four it puts
+   * forward (`TierId`), or the WebLLM id of a model from the catalogue.
+   */
+  id: string
   modelId: string
   label: string
   /** Bytes actually downloaded, measured from the HuggingFace repo file sizes. */
@@ -51,6 +55,12 @@ export interface ModelTier {
   blurb: string
   /** Set for a build that WebLLM does not list. */
   build?: OwnBuild
+  /**
+   * What the GPU has to offer for this build to run at all. The four put
+   * forward need nothing; a 16-bit build from the catalogue needs 16-bit
+   * floats, which many phones do not have.
+   */
+  needs?: 'shader-f16'
   /**
    * The refusals have been taken out of the weights ("abliteration": the
    * direction in the model's activations that carries a refusal is found and
@@ -170,18 +180,23 @@ function store(): StorageLike | undefined {
   }
 }
 
-export function rememberedTier(): TierId | null {
+/** What is written there, whatever it is. `rememberedModel` in models.ts says whether this build still knows it. */
+export function readTierMemory(): string | null {
   try {
-    const raw = store()?.getItem(TIER_MEMORY_KEY)
-    // Validated against TIERS rather than cast: a stale id from an older build
-    // would otherwise be handed to tierById, which throws.
-    return TIERS.some((tier) => tier.id === raw) ? (raw as TierId) : null
+    return store()?.getItem(TIER_MEMORY_KEY) ?? null
   } catch {
     return null
   }
 }
 
-export function rememberTier(id: TierId): void {
+export function rememberedTier(): TierId | null {
+  const raw = readTierMemory()
+  // Validated against TIERS rather than cast: a stale id from an older build
+  // would otherwise be handed to tierById, which throws.
+  return TIERS.some((tier) => tier.id === raw) ? (raw as TierId) : null
+}
+
+export function rememberTier(id: string): void {
   try {
     store()?.setItem(TIER_MEMORY_KEY, id)
   } catch {
