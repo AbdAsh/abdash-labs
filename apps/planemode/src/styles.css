@@ -258,6 +258,64 @@ button:disabled {
   font-size: 0.9rem;
 }
 
+/* Any other model: closed until it is asked for. The summary is the group's
+   name, and reads as one. */
+.picker__others > summary {
+  cursor: pointer;
+}
+
+.picker__search {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.9rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.picker__search input {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  padding: 0.6rem 0.8rem;
+}
+
+.picker__search input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* The address of a model on Hugging Face: a field and the button that looks
+   it up, side by side where there is room. */
+.picker__address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+.picker__address .picker__search {
+  flex: 1 1 16rem;
+  margin-top: 0;
+}
+
+/* A model's id can be an address and a forty-letter commit. */
+.picker__id {
+  overflow-wrap: anywhere;
+}
+
+/* A build this GPU cannot run: still listed, so that it is clear why, and not
+   to be chosen. */
+.picker__option.is-unavailable {
+  cursor: not-allowed;
+}
+
+.picker__option.is-unavailable > :not(.picker__warning) {
+  opacity: 0.55;
+}
+
 /* Download ----------------------------------------------------------- */
 
 .download__cached {

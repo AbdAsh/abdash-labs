@@ -1,4 +1,4 @@
-import type { ChatMessage, EngineEvent, LoadProgress, WorkerCommand } from './engine-protocol'
+import type { BuildOf, ChatMessage, EngineEvent, LoadProgress, WorkerCommand } from './engine-protocol'
 import { requestPersistentStorage } from './persist'
 import { offlineTracker } from './offline'
 import type { ModelTier } from './tiers'
@@ -54,8 +54,15 @@ function send(command: WorkerCommand): void {
   ensureWorker().postMessage(command)
 }
 
-/** Which of these models are already fully on disk. Loads no weights. */
-export function probeCache(modelIds: string[]): Promise<string[]> {
+/** A model as the worker has to be told of it, when it is one WebLLM does not list. */
+function buildOf(model: ModelTier): BuildOf | null {
+  return model.build ? { modelId: model.modelId, weights: model.build.weights, madeFrom: model.build.madeFrom } : null
+}
+
+/** Which of these models are already fully on disk, by their WebLLM ids. Loads no weights. */
+export function probeCache(models: readonly ModelTier[]): Promise<string[]> {
+  const modelIds = models.map((model) => model.modelId)
+  const builds = models.flatMap((model) => buildOf(model) ?? [])
   return new Promise((resolve) => {
     listener = (event) => {
       if (event.type === 'cached') {
@@ -66,7 +73,7 @@ export function probeCache(modelIds: string[]): Promise<string[]> {
         resolve([])
       }
     }
-    send({ type: 'probe', modelIds })
+    send({ type: 'probe', modelIds, ...(builds.length > 0 ? { builds } : {}) })
   })
 }
 
@@ -100,7 +107,8 @@ export async function loadModel(
         resolve({ ok: false, message: event.message })
       }
     }
-    send({ type: 'load', modelId: tier.modelId })
+    const build = buildOf(tier)
+    send({ type: 'load', modelId: tier.modelId, ...(build ? { build } : {}) })
   })
 }
 

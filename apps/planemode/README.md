@@ -96,6 +96,74 @@ and neither is ever preselected or recommended.
 - **Download figures** are the bytes WebLLM fetches (configuration, tokenizer, tensor index and
   shards, summed from the repository's file listing at that commit).
 
+### Any other model
+
+Under those two groups, closed until it is asked for, is the rest: a model of the visitor's own
+choosing. Nothing in it is ever preselected or recommended, and it says plainly that nobody here
+has tried these on the visitor's hardware.
+
+**Every other model WebLLM lists**, searched by name. `src/lib/catalogue.json` has all 131 of its
+language models (the embedding and vision models are left out), each with what the picker has to
+say before anything is fetched: the size of the download, the graphics memory WebLLM says it
+wants, and whether it is a 16-bit build.
+
+- The catalogue is a file because WebLLM's own list does not have download sizes, and because
+  asking WebLLM for its list means sending a first-time visitor six megabytes of library before
+  they have agreed to anything. `node scripts/make-catalogue.mjs` writes it, from the installed
+  WebLLM and from each repository's file listing on Hugging Face. **Run it again after changing the
+  WebLLM version**: `lib/catalogue.test.ts` holds the file to the installed list and fails until
+  it has been.
+- A 16-bit build (`q4f16`, `q0f16`) needs the WebGPU feature `shader-f16`. `detectCapability()`
+  reports whether the GPU offers it, and a build that needs it on a GPU that does not is listed,
+  greyed, with the reason, and cannot be started: it would download in full and then fail.
+  (WebLLM flags only some of its 16-bit builds as needing the feature, so the build's name is what
+  is gone by.)
+- A model that is one of the four above is not listed twice. `modelById()` in `lib/models.ts` is
+  the one place an id is turned into a model, whichever of the three kinds it is.
+
+**Any model on Hugging Face that one of those libraries can run**, by its address
+(`lib/custom.ts`). A compiled model library runs any weights whose tensors have exactly the names,
+types and shapes it was compiled for: the model as published, and every fine-tune or abliteration
+of it packed the same way. So the catalogue carries a fingerprint of each model's tensors
+(`fits`), and an address is looked up like this:
+
+1. The address is read (`owner/name`, or the page's URL with or without a branch and a folder).
+   Only `huggingface.co` is accepted, and no part of a path may begin with a dot.
+2. Hugging Face is asked for the commit the repository is at, its file listing, its
+   `mlc-chat-config.json` and its `tensor-cache.json`: four small requests, from the visitor's
+   browser, when they press the button.
+3. The tensors are fingerprinted (`lib/fingerprint.ts`, held to the generator's by its test) and
+   matched against the catalogue. A match is the WebLLM model whose library runs it, and whose
+   record supplies the context window and the memory figure.
+4. The download is sized from the listing, and every file the index names has to be there.
+
+It is refused, with the reason in words, when the address is not one, when there is no such
+public model, when it is gated, when it is not packed for WebLLM or was packed for an older one
+(`ndarray-cache.json`), when no library fits it, and when the repository is missing files its own
+index lists. None of that costs a byte of weights.
+
+- A model that is found is pinned to the commit it was looked up at, like the abliterated two, and
+  remembered in `localStorage` (the last four), so that a return visit knows what is on disk.
+  What is remembered is the repository, the commit, the folder, the size and the base model, and
+  nothing else: the rest is worked out again, and what is read back is checked as a claim.
+- The worker cannot read what the page remembers, so the page tells it: `load` and `probe` carry
+  the build (`BuildOf` in `lib/engine-protocol.ts`). `withOwnBuilds()` leaves out any build whose
+  weights are not on `https://huggingface.co`, at the last step before WebLLM is told where to
+  fetch from.
+- The fingerprint goes by the tensors and not by what the configuration says the model is. That
+  part is written by hand, and TC-Mini's two smaller folders carry the configuration of its 4B.
+
+**Thinking aloud.** Every reply has a leading block of reasoning taken off before it is shown
+(`lib/thinking.ts`), whatever the model: one that reasons without being asked opens its reply that
+way, and one that does not has nothing there to take off. Only Qwen3, and anything made from it,
+is also asked not to reason (`asksNotToThink()`), because asking is done by writing tags into the
+reply, which a model that does not reason that way has never seen.
+
+**Not checked.** The catalogue is WebLLM's list as published. Loaded here, in full: the standard
+small model, the two abliterated builds, SmolLM2 360M from the list, and one model by its address.
+None of the others was loaded, and on a machine with no GPU only one model was ever made to
+answer, after half an hour.
+
 ### Weights come from the HuggingFace CDN, never self-hosted
 
 WebLLM's default `prebuiltAppConfig` behaviour is correct here and is deliberately left alone: the
@@ -206,6 +274,11 @@ src/
   lib/hardware.ts       WebGPU, memory and free-space checks (hardware.test.ts)
   lib/tiers.ts          pinned builds, sizes, tier memory    (tiers.test.ts)
   lib/builds.ts         the builds WebLLM does not list      (builds.test.ts, against the installed WebLLM)
+  lib/catalogue.ts      every model WebLLM lists, and search (catalogue.test.ts, against the installed WebLLM)
+  lib/catalogue.json    made by scripts/make-catalogue.mjs
+  lib/custom.ts         a model from its address             (custom.test.ts)
+  lib/fingerprint.ts    which library a model's weights fit  (fingerprint.test.ts, against the generator)
+  lib/models.ts         any id to a model                    (models.test.ts)
   lib/thinking.ts       a reply without its thinking tags    (thinking.test.ts)
   lib/history.ts        IndexedDB, export, wipe              (history.test.ts)
   lib/offline.ts        offline-verified tracker             (offline.test.ts)

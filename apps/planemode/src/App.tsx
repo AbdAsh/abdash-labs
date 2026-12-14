@@ -9,7 +9,8 @@ import {
   type EngineFailure,
   type LoadProgress,
 } from './lib/engine-protocol'
-import { TIERS, forgetTier, rememberTier, rememberedTier, tierById, type ModelTier, type TierId } from './lib/tiers'
+import { modelById, rememberedModel } from './lib/models'
+import { TIERS, forgetTier, rememberTier, type ModelTier } from './lib/tiers'
 import { listConversations, saveConversation, type Conversation } from './lib/history'
 import { DownloadProgress } from './components/DownloadProgress'
 import { FirstRun } from './components/FirstRun'
@@ -48,8 +49,9 @@ export default function App() {
   const [capability, setCapability] = useState<Capability | null>(null)
   const [phase, setPhase] = useState<Phase>('detecting')
   const [tier, setTier] = useState<ModelTier | null>(null)
-  const [cached, setCached] = useState<TierId[]>([])
-  const [resuming, setResuming] = useState<TierId | null>(null)
+  /** The ids of the models that are fully on this device, of those that were looked for. */
+  const [cached, setCached] = useState<string[]>([])
+  const [resuming, setResuming] = useState<string | null>(null)
   const [fromCache, setFromCache] = useState(false)
   const [progress, setProgress] = useState<LoadProgress>(INITIAL_PROGRESS)
   const [failure, setFailure] = useState<EngineFailure | null>(null)
@@ -61,8 +63,13 @@ export default function App() {
   const [saveFailed, setSaveFailed] = useState(false)
   const transcriptRef = useRef<HTMLDivElement>(null)
 
-  const start = useCallback(async (id: TierId, alreadyOnDisk = false) => {
-    const chosen = tierById(id)
+  const start = useCallback(async (id: string, alreadyOnDisk = false) => {
+    const chosen = modelById(id)
+    if (!chosen) {
+      // An id nothing here answers to: there is nothing to start, so the choice is offered again.
+      setPhase('first-run')
+      return
+    }
     setTier(chosen)
     setFromCache(alreadyOnDisk)
     setFailure(null)
@@ -111,6 +118,7 @@ export default function App() {
           webgpu: false,
           approxMemoryGB: null,
           freeBytes: null,
+          shaderF16: false,
           recommended: null,
           reason: 'This browser would not answer when asked what it supports.',
         }),
@@ -128,21 +136,25 @@ export default function App() {
       // Only a browser that has committed to a tier before gets probed. A true
       // first-time visitor should not pay for the worker chunk — and everything
       // it pulls in — before they have agreed to anything.
-      const remembered = rememberedTier()
+      const remembered = modelById(rememberedModel())
       if (!remembered) {
         setPhase('first-run')
         return
       }
 
-      const onDisk = await probeCache(TIERS.map((t) => t.modelId))
-      const ids = TIERS.filter((t) => onDisk.includes(t.modelId)).map((t) => t.id)
+      // The four are looked for, and the one that was chosen if it is not one
+      // of them. Not the whole catalogue: that would be a hundred lookups for
+      // models nobody here ever asked for.
+      const known = TIERS.includes(remembered) ? TIERS : [...TIERS, remembered]
+      const onDisk = await probeCache(known)
+      const ids = known.filter((t) => onDisk.includes(t.modelId)).map((t) => t.id)
       setCached(ids)
 
-      if (ids.includes(remembered)) {
+      if (ids.includes(remembered.id)) {
         // The airplane test: reopen, and it is simply there.
-        void start(remembered, true)
+        void start(remembered.id, true)
       } else {
-        setResuming(remembered)
+        setResuming(remembered.id)
         setPhase('first-run')
       }
     })()

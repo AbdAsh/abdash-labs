@@ -11,10 +11,12 @@ import {
   describeEngineError,
   isFatal,
   parseLoadProgress,
+  type BuildOf,
   type ChatMessage,
   type EngineEvent,
   type WorkerCommand,
 } from '../lib/engine-protocol'
+import { asksNotToThink } from '../lib/models'
 import { withoutThinking } from '../lib/thinking'
 import { TIERS } from '../lib/tiers'
 
@@ -26,15 +28,23 @@ import { TIERS } from '../lib/tiers'
  */
 
 /**
- * The models WebLLM is asked about: its own list, left as it is, and the
- * builds it does not list after it (see ../lib/builds.ts). Every question to
- * WebLLM about a model goes with this list, or a build of ours is a model it
- * has never heard of.
+ * The models WebLLM is asked about: its own list, left as it is, and after it
+ * the builds it does not list (see ../lib/builds.ts). Those are the ones the
+ * app puts forward, and any the page tells the worker of: a model a visitor
+ * looked up by its address. Every question to WebLLM about a model goes with
+ * this list, or such a build is a model it has never heard of.
  */
-const appConfig = withOwnBuilds(prebuiltAppConfig, TIERS)
+function modelsWith(told: BuildOf[] = []) {
+  return withOwnBuilds(prebuiltAppConfig, [
+    ...TIERS,
+    ...told.map((build) => ({ modelId: build.modelId, build: { weights: build.weights, madeFrom: build.madeFrom } })),
+  ])
+}
 
 let engine: MLCEngineInterface | null = null
 let loadedModelId: string | null = null
+/** The WebLLM model the loaded one is made from, when the worker was told of it as a build. */
+let loadedMadeFrom: string | null = null
 let abort: AbortController | null = null
 let loading = false
 
@@ -53,7 +63,8 @@ function messageOf(error: unknown): string {
  * would be a lie — into a straight load from cache. A model whose cache is only
  * partly written answers false, which is correct: it still needs the network.
  */
-async function probe(modelIds: string[]): Promise<void> {
+async function probe(modelIds: string[], builds?: BuildOf[]): Promise<void> {
+  const appConfig = modelsWith(builds)
   const cached: string[] = []
   for (const modelId of modelIds) {
     try {
@@ -65,7 +76,7 @@ async function probe(modelIds: string[]): Promise<void> {
   post({ type: 'cached', modelIds: cached })
 }
 
-async function load(modelId: string): Promise<void> {
+async function load(modelId: string, build?: BuildOf): Promise<void> {
   if (loadedModelId === modelId && engine) {
     post({ type: 'ready' })
     return
@@ -83,10 +94,11 @@ async function load(modelId: string): Promise<void> {
       await engine.unload().catch(() => undefined)
       engine = null
       loadedModelId = null
+      loadedMadeFrom = null
     }
 
     engine = await CreateMLCEngine(modelId, {
-      appConfig,
+      appConfig: modelsWith(build ? [build] : []),
       initProgressCallback: (report: InitProgressReport) => {
         // WebLLM restarts its 0..1 fraction for each stage of the load, so the
         // sentence is parsed into a named stage rather than driving one bar.
@@ -94,10 +106,12 @@ async function load(modelId: string): Promise<void> {
       },
     })
     loadedModelId = modelId
+    loadedMadeFrom = build?.madeFrom ?? null
     post({ type: 'ready' })
   } catch (error) {
     engine = null
     loadedModelId = null
+    loadedMadeFrom = null
     post({ type: 'error', message: messageOf(error) })
   } finally {
     loading = false
@@ -154,10 +168,13 @@ async function generate(
   // reference while the loop below is still reading.
   const running = engine
   // Qwen3 writes out its reasoning first unless it is asked not to (see
-  // `thinksAloud`). It is asked not to, and what WebLLM puts at the front of
-  // the reply to make it so is taken off again before anything is shown.
-  const straightAway = TIERS.some((tier) => tier.modelId === loadedModelId && tier.thinksAloud)
-  const reply = straightAway ? withoutThinking() : null
+  // `asksNotToThink`). It is asked not to, and what WebLLM puts at the front
+  // of the reply to make it so is taken off again before anything is shown.
+  // That is done for every model: one that reasons without being asked (the
+  // catalogue has some) opens its reply the same way, and one that does not
+  // has nothing there to take off.
+  const straightAway = loadedModelId !== null && asksNotToThink(loadedModelId, loadedMadeFrom ?? undefined)
+  const reply = withoutThinking()
 
   try {
     const stream = await running.chat.completions.create({
@@ -186,13 +203,13 @@ async function generate(
         continue
       }
       const piece = chunk.choices[0]?.delta?.content
-      const text = piece && reply ? reply.push(piece) : piece
+      const text = piece ? reply.push(piece) : ''
       if (text) post({ type: 'token', text })
     }
 
     // Whatever was held back while it was not yet clear how the reply began.
     // Not after a Stop: nothing more is shown once it has been pressed.
-    const held = signal.aborted ? '' : reply?.end()
+    const held = signal.aborted ? '' : reply.end()
     if (held) post({ type: 'token', text: held })
 
     post({ type: 'done' })
@@ -204,6 +221,7 @@ async function generate(
     if (isFatal(describeEngineError(message).kind)) {
       engine = null
       loadedModelId = null
+      loadedMadeFrom = null
     }
     post({ type: 'error', message })
   } finally {
@@ -215,10 +233,10 @@ self.onmessage = (event: MessageEvent<WorkerCommand>) => {
   const command = event.data
   switch (command.type) {
     case 'probe':
-      void probe(command.modelIds)
+      void probe(command.modelIds, command.builds)
       break
     case 'load':
-      void load(command.modelId)
+      void load(command.modelId, command.build)
       break
     case 'generate':
       void generate(command.messages, command.contextWindow, command.maxTokens)
@@ -231,6 +249,7 @@ self.onmessage = (event: MessageEvent<WorkerCommand>) => {
       void engine?.unload()
       engine = null
       loadedModelId = null
+      loadedMadeFrom = null
       break
   }
 }

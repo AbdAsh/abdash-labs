@@ -186,9 +186,22 @@ export type EngineEvent =
   | { type: 'cached'; modelIds: string[] }
   | { type: 'error'; message: string }
 
+/**
+ * A build WebLLM does not list, as the worker is told of it: the name it is
+ * loaded by, where its weights are, and the WebLLM model whose library runs
+ * them. The page knows these (the four it puts forward, and the ones a visitor
+ * looked up, which it remembers), and the worker cannot read what the page
+ * remembers.
+ */
+export interface BuildOf {
+  modelId: string
+  weights: string
+  madeFrom: string
+}
+
 export type WorkerCommand =
-  | { type: 'probe'; modelIds: string[] }
-  | { type: 'load'; modelId: string }
+  | { type: 'probe'; modelIds: string[]; builds?: BuildOf[] }
+  | { type: 'load'; modelId: string; build?: BuildOf }
   | { type: 'generate'; messages: ChatMessage[]; contextWindow: number; maxTokens?: number }
   | { type: 'stop' }
   | { type: 'unload' }

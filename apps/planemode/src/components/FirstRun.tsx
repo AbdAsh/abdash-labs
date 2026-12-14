@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { ModelPicker } from './ModelPicker'
 import { fitsInFreeSpace } from '../lib/hardware'
-import { formatBytes, tierById, type TierId } from '../lib/tiers'
+import { modelById } from '../lib/models'
+import { DEFAULT_TIER_ID, formatBytes, tierById } from '../lib/tiers'
 import type { Capability } from '../lib/hardware'
 
 /**
@@ -20,21 +21,23 @@ export function FirstRun({
   onStart,
 }: {
   capability: Capability
-  /** Tiers already fully on disk — these need no download at all. */
-  cached: TierId[]
-  /** A tier this browser began downloading and did not finish. */
-  resuming: TierId | null
-  onStart: (tier: TierId) => void
+  /** The models already fully on disk — these need no download at all. */
+  cached: string[]
+  /** A model this browser began downloading and did not finish. */
+  resuming: string | null
+  onStart: (id: string) => void
 }) {
   // A tier that is fully on disk beats one that is half-downloaded, which beats
   // whatever the hardware check suggested. Preselecting the abandoned download
   // over a finished one would offer the slower of two options first.
-  const [selected, setSelected] = useState<TierId>(
-    cached[0] ?? resuming ?? capability.recommended ?? 'small',
+  const [selected, setSelected] = useState<string>(
+    cached[0] ?? resuming ?? capability.recommended ?? DEFAULT_TIER_ID,
   )
-  const tier = tierById(selected)
+  const tier = modelById(selected) ?? tierById(DEFAULT_TIER_ID)
   const onDisk = cached.includes(selected)
   const verdict = onDisk ? 'fits' : fitsInFreeSpace(tier.approxBytes, capability.freeBytes)
+  // A 16-bit build on a GPU without 16-bit floats: it would download in full and then fail to start.
+  const cannotRun = tier.needs === 'shader-f16' && !capability.shaderF16
 
   const action = onDisk
     ? 'Start — it is already on this device'
@@ -84,8 +87,17 @@ export function FirstRun({
         recommended={capability.recommended}
         cached={cached}
         freeBytes={capability.freeBytes}
+        shaderF16={capability.shaderF16}
         onChange={setSelected}
       />
+
+      {cannotRun && (
+        <p className="firstrun__blocked">
+          This build of the model is computed in 16-bit floats, and this GPU does not offer them. It
+          would download in full and then fail to start. The 32-bit build of the same model
+          (q4f32) will run here.
+        </p>
+      )}
 
       {verdict === 'too-small' && (
         <p className="firstrun__blocked">
@@ -98,7 +110,7 @@ export function FirstRun({
         className="firstrun__go"
         type="button"
         onClick={() => onStart(selected)}
-        disabled={verdict === 'too-small'}
+        disabled={verdict === 'too-small' || cannotRun}
       >
         {action}
       </button>
@@ -106,8 +118,9 @@ export function FirstRun({
       <p className="firstrun__smallprint">
         This is a small model. It is quick and private, not omniscient — verify anything that
         matters. Three things ever touch the network: this page, its offline worker, and one fetch
-        of the weights from the HuggingFace CDN. Nothing you type is among them, because there is
-        nowhere to send it.
+        of the weights from the HuggingFace CDN. Looking a model up by its address is a fourth,
+        when you ask for it: Hugging Face is asked about that model. Nothing you type to the model
+        is among them, because there is nowhere to send it.
       </p>
     </main>
   )

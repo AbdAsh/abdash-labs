@@ -237,3 +237,36 @@ describe('fitsInFreeSpace', () => {
     expect(fitsInFreeSpace(MODEL, 0)).toBe('too-small')
   })
 })
+
+/**
+ * A 16-bit build of a model is computed in 16-bit floats, which a GPU offers as
+ * an optional feature (`shader-f16`) and many phones do not. The four models
+ * the app puts forward avoid needing it. The catalogue has 16-bit builds too,
+ * and each has to be able to say, before it is downloaded, that it cannot run
+ * here.
+ */
+describe('detectCapability — 16-bit floats', () => {
+  it('says the GPU offers them when its adapter lists the feature', async () => {
+    stubNavigator({ gpu: adapterYielding({ features: new Set(['shader-f16', 'timestamp-query']) }), deviceMemory: 8 })
+    await expect(detectCapability()).resolves.toMatchObject({ webgpu: true, shaderF16: true })
+  })
+
+  it('says it does not when the adapter lists other features, or none', async () => {
+    stubNavigator({ gpu: adapterYielding({ features: new Set(['timestamp-query']) }), deviceMemory: 8 })
+    await expect(detectCapability()).resolves.toMatchObject({ webgpu: true, shaderF16: false })
+
+    stubNavigator({ gpu: adapterYielding({}), deviceMemory: 8 })
+    await expect(detectCapability()).resolves.toMatchObject({ webgpu: true, shaderF16: false })
+  })
+
+  it('says it does not whatever the memory came out as, and where there is no GPU to ask', async () => {
+    stubNavigator({ gpu: adapterYielding({ features: new Set(['shader-f16']) }) })
+    await expect(detectCapability()).resolves.toMatchObject({ approxMemoryGB: null, shaderF16: true })
+
+    stubNavigator({ deviceMemory: 16 })
+    await expect(detectCapability()).resolves.toMatchObject({ webgpu: false, shaderF16: false })
+
+    stubNavigator({ gpu: adapterYielding(null), deviceMemory: 16 })
+    await expect(detectCapability()).resolves.toMatchObject({ webgpu: false, shaderF16: false })
+  })
+})

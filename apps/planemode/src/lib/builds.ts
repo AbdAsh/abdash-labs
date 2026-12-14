@@ -27,20 +27,38 @@ export interface ModelRecordLike {
 /**
  * WebLLM's list of models with this app's own builds after it.
  *
- * A build whose model is missing from the list is left out, and loading it
- * then fails by name, as any unknown model does. The other models are not
+ * A build whose model is missing from the list is left out, as is one whose
+ * weights are not on Hugging Face, and loading it then fails by name, as any
+ * unknown model does. The other models are not
  * taken down with it. lib/builds.test.ts holds every build to the list of the
  * WebLLM that is installed, so that this is found out before a release and
  * not by a visitor.
  */
 export function withOwnBuilds<Config extends { model_list: ModelRecordLike[] }>(
   prebuilt: Config,
-  tiers: readonly ModelTier[],
+  tiers: readonly Pick<ModelTier, 'modelId' | 'build'>[],
 ): Config {
-  const ours = tiers.flatMap((tier) => {
-    if (!tier.build) return []
+  const ours: ModelRecordLike[] = []
+  for (const tier of tiers) {
+    if (!tier.build || !onHuggingFace(tier.build.weights)) continue
+    // A name is taken once: never one of WebLLM's own, and not the same build twice.
+    if ([...prebuilt.model_list, ...ours].some((record) => record.model_id === tier.modelId)) continue
     const base = prebuilt.model_list.find((record) => record.model_id === tier.build!.madeFrom)
-    return base ? [{ ...base, model: tier.build.weights, model_id: tier.modelId }] : []
-  })
+    if (base) ours.push({ ...base, model: tier.build.weights, model_id: tier.modelId })
+  }
   return { ...prebuilt, model_list: [...prebuilt.model_list, ...ours] }
+}
+
+/**
+ * Weights are fetched from Hugging Face and from nowhere else. The four builds
+ * the app puts forward are there by construction. One a visitor looked up is
+ * there because that is where it was looked up, and this is where that is held
+ * to, at the last step before WebLLM is told where to fetch from.
+ */
+function onHuggingFace(address: string): boolean {
+  try {
+    return new URL(address).origin === 'https://huggingface.co'
+  } catch {
+    return false
+  }
 }

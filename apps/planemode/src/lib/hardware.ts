@@ -12,6 +12,12 @@ export interface Capability {
   approxMemoryGB: number | null
   /** Storage the browser will still let this origin use, or null if it won't say. */
   freeBytes: number | null
+  /**
+   * The GPU computes in 16-bit floats (the WebGPU feature `shader-f16`), which
+   * a 16-bit build of a model cannot run without. None of the four models the
+   * app puts forward needs it; a build from the catalogue may.
+   */
+  shaderF16: boolean
   recommended: 'small' | 'mid' | null
   reason?: string
 }
@@ -72,6 +78,7 @@ export const MID_TIER_MIN_BUFFER_BYTES = 1024 * 1024 * 1024
 
 interface AdapterLike {
   limits?: { maxBufferSize?: number; maxStorageBufferBindingSize?: number }
+  features?: { has?: (name: string) => boolean }
 }
 
 interface NavigatorLike {
@@ -113,6 +120,7 @@ export async function detectCapability(): Promise<Capability> {
       webgpu: false,
       approxMemoryGB,
       freeBytes,
+      shaderF16: false,
       recommended: null,
       reason:
         'This browser does not support WebGPU, so a model cannot run on this device. ' +
@@ -130,6 +138,7 @@ export async function detectCapability(): Promise<Capability> {
       webgpu: false,
       approxMemoryGB,
       freeBytes,
+      shaderF16: false,
       recommended: null,
       reason:
         `This browser has WebGPU, but opening a GPU adapter failed (${detail}). ` +
@@ -143,6 +152,7 @@ export async function detectCapability(): Promise<Capability> {
       webgpu: false,
       approxMemoryGB,
       freeBytes,
+      shaderF16: false,
       recommended: null,
       reason:
         'This browser has WebGPU, but it offered no GPU adapter. That normally means ' +
@@ -151,11 +161,14 @@ export async function detectCapability(): Promise<Capability> {
     }
   }
 
+  const shaderF16 = adapter.features?.has?.('shader-f16') === true
+
   if (approxMemoryGB === null) {
     return {
       webgpu: true,
       approxMemoryGB: null,
       freeBytes,
+      shaderF16,
       recommended: 'small',
       reason:
         'This browser does not report how much memory the device has, so PlaneMode is ' +
@@ -171,6 +184,7 @@ export async function detectCapability(): Promise<Capability> {
         webgpu: true,
         approxMemoryGB,
         freeBytes,
+        shaderF16,
         recommended: 'small',
         reason:
           `This device reports about ${approxMemoryGB} GB of memory, but the GPU will ` +
@@ -182,6 +196,7 @@ export async function detectCapability(): Promise<Capability> {
       webgpu: true,
       approxMemoryGB,
       freeBytes,
+      shaderF16,
       recommended: 'mid',
       reason:
         `This device reports about ${approxMemoryGB} GB of memory, which is enough for ` +
@@ -194,6 +209,7 @@ export async function detectCapability(): Promise<Capability> {
     webgpu: true,
     approxMemoryGB,
     freeBytes,
+    shaderF16,
     recommended: 'small',
     reason:
       `This device reports about ${approxMemoryGB} GB of memory, so PlaneMode recommends ` +
