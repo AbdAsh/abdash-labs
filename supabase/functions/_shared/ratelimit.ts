@@ -45,13 +45,21 @@ export interface CheckOptions {
 /* ── identity ───────────────────────────────────────────────────────────── */
 
 /**
- * The visitor's address, taken as the first entry of `x-forwarded-for`.
+ * The visitor's address, as the platform in front of this function saw it.
  *
- * The first entry is the original client; everything after it is the proxy
- * chain. Supabase's edge sits in front of this function, so the header is
- * always present in production.
+ * Not the first entry of `x-forwarded-for`, which this used to take: a client
+ * can send that header itself, and on 2026-12-16 a request that did reached the
+ * function with its own value first, and got a fresh bucket each time it chose
+ * a new one. Supabase's edge sits behind Cloudflare, which sets
+ * `cf-connecting-ip` to the address it accepted the connection from and drops
+ * any copy the client sent; the gateway's `x-real-ip` carried the same address.
+ * The forwarded header is only the last resort, for a host with neither.
  */
 export function clientIp(req: Request): string {
+  for (const header of ['cf-connecting-ip', 'x-real-ip']) {
+    const value = req.headers.get(header)?.trim()
+    if (value) return value
+  }
   const forwarded = req.headers.get('x-forwarded-for') ?? ''
   const first = forwarded.split(',')[0]?.trim()
   return first || 'unknown'
