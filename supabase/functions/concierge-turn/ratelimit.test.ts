@@ -139,9 +139,20 @@ Deno.test('floors the window start to the window size', () => {
 
 /* ── identity ───────────────────────────────────────────────────────────── */
 
-Deno.test('takes the first entry of x-forwarded-for', () => {
+Deno.test('takes the first entry of x-forwarded-for where nothing better is set', () => {
   assertEquals(clientIp(req({ 'x-forwarded-for': '203.0.113.7, 70.41.3.18, 150.172.238.178' })), '203.0.113.7')
   assertEquals(clientIp(req({ 'x-forwarded-for': '  203.0.113.7  ' })), '203.0.113.7')
+})
+
+Deno.test('keys on the address Cloudflare saw, which a client cannot set', () => {
+  // Measured on 2026-12-16: a request sent with its own X-Forwarded-For reached
+  // the function with that value first, and got a fresh bucket. cf-connecting-ip
+  // and x-real-ip, set in front of the function, kept the real address.
+  assertEquals(
+    clientIp(req({ 'cf-connecting-ip': '198.51.100.4', 'x-real-ip': '198.51.100.9', 'x-forwarded-for': '203.0.113.7' })),
+    '198.51.100.4',
+  )
+  assertEquals(clientIp(req({ 'x-real-ip': ' 198.51.100.9 ', 'x-forwarded-for': '203.0.113.7' })), '198.51.100.9')
 })
 
 Deno.test('falls back to a constant when the header is absent', () => {

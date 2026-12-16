@@ -64,8 +64,14 @@ npx supabase secrets set \
   OPENAI_API_KEY=... \
   MODEL_CHEAP=openai/gpt-4o-mini \
   MODEL_QUALITY=openai/gpt-4.1 \
-  MODEL_VISION=openai/gpt-4.1
+  MODEL_VISION=openai/gpt-4.1 \
+  ELEVENLABS_API_KEY=...
 ```
+
+`ELEVENLABS_API_KEY` is for `concierge-listen`, which hands the voice agent a single-use
+token for ElevenLabs' realtime transcription when a visitor's browser cannot reach its own
+speech service. A key limited to Speech to Text is enough. Without it the function answers
+503 and the agent carries on in writing, as before.
 
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are injected
 automatically. OpenRouter has no embeddings endpoint, which is the only reason an OpenAI
@@ -79,19 +85,20 @@ Nine functions, flat namespace, app-prefixed:
 ```
 platform-health   recto-ingest    recto-chat    recto-audio-overview
 asksheet-plan     critiq-review   raglab-embed  graphread-extract
-concierge-turn
+concierge-turn    concierge-listen
 ```
 
 ```bash
 npx supabase functions deploy platform-health --no-verify-jwt
 npx supabase functions deploy concierge-turn  --no-verify-jwt
+npx supabase functions deploy concierge-listen --no-verify-jwt
 npx supabase functions deploy recto-ingest recto-chat asksheet-plan \
     critiq-review raglab-embed graphread-extract
 ```
 
 Two deploy with `--no-verify-jwt`, and both for the same reason: they have no
-authenticated caller. `platform-health` is hit by a cron; `concierge-turn` serves visitors
-to the portfolio site, who have no session on this origin. Both implement their own
+authenticated caller. `platform-health` is hit by a cron; `concierge-turn` and
+`concierge-listen` serve visitors to the portfolio site, who have no session on this origin. Both implement their own
 protection — an origin check and a per-IP limit.
 
 ## Cloudflare Pages
