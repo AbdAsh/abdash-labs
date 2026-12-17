@@ -1,6 +1,6 @@
 /**
- * concierge-listen — a single-use ElevenLabs token for the concierge's hosted
- * listening, used when the browser's own recogniser cannot reach its service.
+ * concierge-listen — a single-use ElevenLabs token for the concierge's
+ * listening: every voice session on the site hears through it.
  *
  * Request:   POST, no body, from abdash.net or labs.abdash.net
  * Response:  { token, model, sessionSeconds }, or { error, reason } with

@@ -76,11 +76,11 @@ from the visitor's browser with single-use tokens these functions hand out:
   `ELEVENLABS_TTS_MODEL` (default `eleven_flash_v2_5`) and `ELEVENLABS_SPEAK_PER_DAY`, the
   answers the whole site may have spoken in a day (default 3, sized for the free plan's
   10,000 credits a month). Past it, answers are spoken by the browser's own voice.
-- `concierge-listen` gives a token for ElevenLabs' realtime transcription when a visitor's
-  browser cannot reach its own speech service. The key needs Speech to Text.
+- `concierge-listen` gives a token for ElevenLabs' realtime transcription, which is how the
+  agent hears every visitor (one token a voice session of up to five minutes; 10 per visitor
+  address an hour, 60 for the site a day). The key needs Speech to Text.
 
-Without the key both answer 503: the agent speaks in the browser's voice and, where the
-browser cannot listen, carries on in writing.
+Without the key both answer 503: the agent cannot listen, and the conversation is typed.
 
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are injected
 automatically. OpenRouter has no embeddings endpoint, which is the only reason an OpenAI
