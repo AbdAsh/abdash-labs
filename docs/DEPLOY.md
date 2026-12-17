@@ -68,10 +68,19 @@ npx supabase secrets set \
   ELEVENLABS_API_KEY=...
 ```
 
-`ELEVENLABS_API_KEY` is for `concierge-listen`, which hands the voice agent a single-use
-token for ElevenLabs' realtime transcription when a visitor's browser cannot reach its own
-speech service. A key limited to Speech to Text is enough. Without it the function answers
-503 and the agent carries on in writing, as before.
+`ELEVENLABS_API_KEY` is for the voice agent on the portfolio site, which talks to ElevenLabs
+from the visitor's browser with single-use tokens these functions hand out:
+
+- `concierge-speak` gives a token for speaking one answer. The key needs Text to Speech.
+  Optional secrets: `ELEVENLABS_VOICE_ID` (a voice from the library),
+  `ELEVENLABS_TTS_MODEL` (default `eleven_flash_v2_5`) and `ELEVENLABS_SPEAK_PER_DAY`, the
+  answers the whole site may have spoken in a day (default 3, sized for the free plan's
+  10,000 credits a month). Past it, answers are spoken by the browser's own voice.
+- `concierge-listen` gives a token for ElevenLabs' realtime transcription when a visitor's
+  browser cannot reach its own speech service. The key needs Speech to Text.
+
+Without the key both answer 503: the agent speaks in the browser's voice and, where the
+browser cannot listen, carries on in writing.
 
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are injected
 automatically. OpenRouter has no embeddings endpoint, which is the only reason an OpenAI
@@ -80,26 +89,28 @@ tokens.
 
 ## Edge Functions
 
-Nine functions, flat namespace, app-prefixed:
+Ten functions, flat namespace, app-prefixed:
 
 ```
 platform-health   recto-ingest    recto-chat    recto-audio-overview
 asksheet-plan     critiq-review   raglab-embed  graphread-extract
-concierge-turn    concierge-listen
+concierge-turn    concierge-listen  concierge-speak
 ```
 
 ```bash
 npx supabase functions deploy platform-health --no-verify-jwt
 npx supabase functions deploy concierge-turn  --no-verify-jwt
 npx supabase functions deploy concierge-listen --no-verify-jwt
+npx supabase functions deploy concierge-speak  --no-verify-jwt
 npx supabase functions deploy recto-ingest recto-chat asksheet-plan \
     critiq-review raglab-embed graphread-extract
 ```
 
-Two deploy with `--no-verify-jwt`, and both for the same reason: they have no
-authenticated caller. `platform-health` is hit by a cron; `concierge-turn` and
-`concierge-listen` serve visitors to the portfolio site, who have no session on this origin. Both implement their own
-protection — an origin check and a per-IP limit.
+Four deploy with `--no-verify-jwt`, all for the same reason: they have no
+authenticated caller. `platform-health` is hit by a cron; `concierge-turn`,
+`concierge-listen` and `concierge-speak` serve visitors to the portfolio site, who have no
+session on this origin. They implement their own protection: an origin check and per-IP and
+site-wide limits.
 
 ## Cloudflare Pages
 
