@@ -176,7 +176,7 @@ A PWA that runs a small LLM entirely in the browser via WebGPU — a chat with z
 
 One monorepo, one Cloudflare Pages origin, one Supabase project, one login — hosting seven AI demos that share a platform layer instead of reimplementing it seven times.
 
-The concierge you are speaking to now is one of the seven. Its voice loop — turn-taking, barge-in, silence detection and interrupt handling — is implemented directly in the page rather than bought from a hosted voice platform. It listens through the browser's Web Speech API, or through ElevenLabs' realtime transcription where a visitor's browser cannot reach its own speech service, and it speaks in an ElevenLabs voice, falling back to the browser’s own. It sits in the corner of every page of the site.
+The concierge you are speaking to now is one of the seven. Its voice loop — turn-taking, barge-in, silence detection and interrupt handling — is implemented directly in the page rather than bought from a hosted voice platform. ElevenLabs does the hearing and the speaking: its realtime transcription listens and its voice answers. It sits in the corner of every page of the site.
 
 ## Accuracy rules
 

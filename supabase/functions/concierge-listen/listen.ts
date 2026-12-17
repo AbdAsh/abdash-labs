@@ -1,10 +1,9 @@
 /**
- * The concierge's hosted listening: one ElevenLabs realtime session at a time.
+ * The concierge's listening: one ElevenLabs realtime session at a time.
  *
- * The voice loop on abdash.net listens through the browser's own recogniser.
- * Where that cannot reach its service (Chrome answers `network` a second after
- * it starts, on networks that block Google's), the loop listens through
- * ElevenLabs' realtime transcription instead. The browser opens that WebSocket
+ * The voice loop on abdash.net hears every visitor through ElevenLabs' realtime
+ * transcription (since 2026-12-18; before, only where the browser's own
+ * recogniser could not reach its service). The browser opens that WebSocket
  * itself, so the audio never passes through here; this function only hands it
  * a single-use token, so the API key never reaches the page.
  *
