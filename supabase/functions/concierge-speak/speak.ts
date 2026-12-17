@@ -29,8 +29,9 @@ export const ANSWERS_PER_HOUR = 10
  */
 export const SPOKEN_PER_DAY = 3
 
-/** A stock voice from ElevenLabs' library, until the owner picks another. */
-export const DEFAULT_VOICE = 'cjVigY5qzO86Huf0OWal'
+/** Brian, from ElevenLabs' stock library: the owner's pick of three samples
+ *  (Eric, Brian, Daniel) on 2026-12-18. `ELEVENLABS_VOICE_ID` overrides it. */
+export const DEFAULT_VOICE = 'nPczCjzI2devNBz1zQrb'
 /** The fastest of ElevenLabs' models to first sound, and the cheapest. */
 export const DEFAULT_MODEL = 'eleven_flash_v2_5'
 
