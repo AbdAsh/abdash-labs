@@ -32,7 +32,7 @@ export function callerClient(jwt: string): SupabaseClient {
 
 /** RLS-BYPASSING client. Legitimate in exactly three places. Two have no caller
  *  to act as: `platform-health` (cron target) and the concierge's per-IP rate
- *  limiter (`concierge-turn` and `concierge-listen`: unauthenticated site visitors). The third must not act as its caller:
+ *  limiter (`concierge-turn`, `concierge-listen` and `concierge-speak`: unauthenticated site visitors). The third must not act as its caller:
  *  `refundQuota`, because a refund a visitor's own session could make is a refund
  *  they could make from the browser. Anywhere else is a bug — consuming quota
  *  does not need this, because `consume_quota` is SECURITY DEFINER and is called
